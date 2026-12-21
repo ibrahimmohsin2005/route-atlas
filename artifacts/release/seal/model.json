@@ -1,0 +1,59 @@
+{
+  "architecture": "SEAL",
+  "checkpoint": "seal.pt",
+  "checkpoint_sha256": "2391855be2aef5aebb132fa2145eba63893f70c4600a264e2c3a7211f591e4e6",
+  "dataset_sha256": "7c6b8756c38365719ea1bea96251bb9b7d632a794ada24a779c9f4fc6bb9c329",
+  "environment": {
+    "cpu": "arm",
+    "logical_processors": 10,
+    "numpy": "2.4.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.15",
+    "pytorch": "2.16.0",
+    "scikit_learn": "1.9.1",
+    "torch_threads": 1
+  },
+  "feature_version": 1,
+  "graph_digest": "dbd7a8b5e4271c610a8dce1a57fd5c4da18120146e6ab6b91784b1014a0ec2c0",
+  "max_nodes": 24,
+  "metrics": {
+    "accuracy": 0.9152431011826544,
+    "average_precision": 0.9702916813572239,
+    "best_epoch": 3,
+    "confusion": [
+      [
+        3624,
+        181
+      ],
+      [
+        464,
+        3341
+      ]
+    ],
+    "epochs_trained": 8,
+    "f1": 0.9119694281424867,
+    "median_ms": 0.07389550046354998,
+    "p95_ms": 0.08130384976539062,
+    "parameter_count": 10274,
+    "precision": 0.9486087450312323,
+    "recall": 0.8780551905387648,
+    "roc_auc": 0.9673608106078004,
+    "size_bytes": 56241,
+    "training_seconds": 1.3916438750002271,
+    "validation_roc_auc": 0.966300250581982
+  },
+  "model": "seal",
+  "run_id": "28beba1ffd1eaeea",
+  "test_count": 7610,
+  "test_positives": 3805,
+  "threshold": 0.5,
+  "training_settings": {
+    "batch_size": 128,
+    "epochs": 18,
+    "learning_rate": 0.002,
+    "max_nodes": 24,
+    "patience": 5,
+    "seed": 42,
+    "validation_fraction": 0.15
+  }
+}

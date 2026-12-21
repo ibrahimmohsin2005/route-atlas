@@ -1,0 +1,197 @@
+{
+  "dataset": "world",
+  "run_id": "28beba1ffd1eaeea",
+  "data_digest": "7c6b8756c38365719ea1bea96251bb9b7d632a794ada24a779c9f4fc6bb9c329",
+  "graph_digest": "dbd7a8b5e4271c610a8dce1a57fd5c4da18120146e6ab6b91784b1014a0ec2c0",
+  "feature_version": 1,
+  "settings": {
+    "seed": 42,
+    "max_nodes": 24,
+    "epochs": 18,
+    "batch_size": 128,
+    "patience": 5,
+    "learning_rate": 0.002,
+    "validation_fraction": 0.15
+  },
+  "fit_count": 6468,
+  "validation_count": 1142,
+  "test_count": 7610,
+  "test_positives": 3805,
+  "reference_edges": 11416,
+  "reference_nodes": 3283,
+  "threshold": 0.5,
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "cpu": "arm",
+    "logical_processors": 10,
+    "torch_threads": 1,
+    "python": "3.11.15",
+    "pytorch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit_learn": "1.9.1"
+  },
+  "always_listed": {
+    "roc_auc": 0.5,
+    "average_precision": 0.5,
+    "f1": 0.6666666666666666,
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "confusion": [
+      [
+        0,
+        3805
+      ],
+      [
+        0,
+        3805
+      ]
+    ]
+  },
+  "latency": {
+    "sample_count": 100,
+    "warmups": 10,
+    "feature_construction": {
+      "median_ms": 0.04812499992112862,
+      "p95_ms": 0.07102259987732396
+    },
+    "whole_prediction": {
+      "median_ms": 0.24841699996613897,
+      "p95_ms": 0.27777679897553753
+    }
+  },
+  "seal": {
+    "roc_auc": 0.9673608106078004,
+    "average_precision": 0.9702916813572239,
+    "f1": 0.9119694281424867,
+    "accuracy": 0.9152431011826544,
+    "precision": 0.9486087450312323,
+    "recall": 0.8780551905387648,
+    "confusion": [
+      [
+        3624,
+        181
+      ],
+      [
+        464,
+        3341
+      ]
+    ],
+    "validation_roc_auc": 0.966300250581982,
+    "best_epoch": 3,
+    "epochs_trained": 8,
+    "training_seconds": 1.3916438750002271,
+    "parameter_count": 10274,
+    "median_ms": 0.07389550046354998,
+    "p95_ms": 0.08130384976539062,
+    "size_bytes": 56241
+  },
+  "walkpool": {
+    "roc_auc": 0.9812817701309398,
+    "average_precision": 0.9818719409330294,
+    "f1": 0.9276780859162589,
+    "accuracy": 0.9300919842312746,
+    "precision": 0.96085609687412,
+    "recall": 0.8967148488830486,
+    "confusion": [
+      [
+        3666,
+        139
+      ],
+      [
+        393,
+        3412
+      ]
+    ],
+    "validation_roc_auc": 0.9793890952364888,
+    "best_epoch": 6,
+    "epochs_trained": 11,
+    "training_seconds": 3.1276597079995554,
+    "parameter_count": 3593,
+    "median_ms": 0.12764549956045812,
+    "p95_ms": 0.13772850015811855,
+    "size_bytes": 30597
+  },
+  "cohorts": {
+    "isolated_airport": {
+      "pairs": 1276,
+      "positives": 321,
+      "seal": {
+        "roc_auc": 0.7305932051344782,
+        "average_precision": 0.5127876640065215,
+        "f1": 0.11428571428571428,
+        "accuracy": 0.7570532915360502,
+        "precision": 0.6896551724137931,
+        "recall": 0.06230529595015576,
+        "confusion": [
+          [
+            946,
+            9
+          ],
+          [
+            301,
+            20
+          ]
+        ]
+      },
+      "walkpool": {
+        "roc_auc": 0.8227544812513252,
+        "average_precision": 0.6421170012940601,
+        "f1": 0.49480249480249483,
+        "accuracy": 0.8095611285266457,
+        "precision": 0.74375,
+        "recall": 0.3707165109034268,
+        "confusion": [
+          [
+            914,
+            41
+          ],
+          [
+            202,
+            119
+          ]
+        ]
+      }
+    },
+    "within_1500_km_nonisolated": {
+      "pairs": 2126,
+      "positives": 2009,
+      "seal": {
+        "roc_auc": 0.8746963450796204,
+        "average_precision": 0.9908531143779093,
+        "f1": 0.9545569941609545,
+        "accuracy": 0.9158043273753528,
+        "precision": 0.9740932642487047,
+        "recall": 0.9357889497262319,
+        "confusion": [
+          [
+            67,
+            50
+          ],
+          [
+            129,
+            1880
+          ]
+        ]
+      },
+      "walkpool": {
+        "roc_auc": 0.9285480295933257,
+        "average_precision": 0.9953455668187423,
+        "f1": 0.9545454545454546,
+        "accuracy": 0.916274694261524,
+        "precision": 0.9800734137388568,
+        "recall": 0.9303135888501742,
+        "confusion": [
+          [
+            79,
+            38
+          ],
+          [
+            140,
+            1869
+          ]
+        ]
+      }
+    }
+  }
+}

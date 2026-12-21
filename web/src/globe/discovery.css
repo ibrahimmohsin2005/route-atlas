@@ -1,0 +1,101 @@
+.atlas-discovery {
+  position: absolute;
+  inset: 0;
+  z-index:6;
+  pointer-events: none;
+}
+
+.atlas-globe:has(.atlas-discovery[data-pickable]):not([data-dragging]) { cursor: pointer; }
+
+.atlas-discovery-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border:1px solid #003659;
+  border-radius: 50%;
+  background: #a2f6ff;
+  box-shadow:0 0 0 1px #90ebff7a, 0 0 9px #51cfff;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.atlas-discovery[data-pickable] .atlas-discovery-dot:first-child {
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border: 1px solid #a2f6ff;
+  background: radial-gradient(circle,#fff 0 22%,#035473ee 30% 100%);
+  box-shadow: 0 0 10px #5ae4ffbb;
+}
+
+.atlas-discovery-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #5a9fac85;
+  border-radius: 13px;
+  background: linear-gradient(145deg,#102a3bf7,#070e18fc);
+  box-shadow: 0 6px 20px #030b14b3;
+  color: #e9f6fa;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.atlas-discovery[data-pickable] .atlas-discovery-tooltip { opacity: 1; }
+.atlas-discovery-tooltip strong { margin-right: 8px; color: #a2f6ff; font-size: 15px; }
+.atlas-discovery-tooltip span { font-size: 12px; overflow-wrap: anywhere; }
+.atlas-discovery-tooltip span:nth-of-type(2) { display: block; margin-top: 3px; color: #c2d6df; }
+.atlas-discovery-tooltip small { display: block; margin-top: 6px; color: #80cbd6; font-size: 11px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-discovery-dot,
+  .atlas-discovery-tooltip { transition: none; }
+}
+
+.atlas-globe[data-dragging] .atlas-discovery { visibility: hidden; }
+
+.airport-constellation {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+  pointer-events:none;
+  fill:none;
+  stroke:#a9efff;
+  stroke-width:3;
+  stroke-linecap:round;
+  opacity:.68;
+  filter:drop-shadow(0 0 2px #159fff);
+}
+
+.atlas-globe[data-predicting] .airport-constellation {
+  stroke: #abf8d2;
+  filter: drop-shadow(0 0 2px #32bf86);
+}
+
+.atlas-globe[data-predicting] .atlas-discovery-dot {
+  border-color: #154a35;
+  background: #abf8d2;
+  box-shadow: 0 0 0 1px #abf8d27a, 0 0 9px #4ed29b;
+}
+
+.atlas-globe[data-predicting] .atlas-discovery[data-pickable] .atlas-discovery-dot:first-child {
+  border-color: #abf8d2;
+  background: radial-gradient(circle, #fff 0 22%, #164c36ee 30% 100%);
+  box-shadow: 0 0 10px #70e8afbb;
+}
+
+.atlas-globe[data-predicting] .atlas-discovery-tooltip {
+  border-color: #66aa8a85;
+  background: linear-gradient(145deg, #12352af7, #070f18fc);
+}
+.atlas-globe[data-predicting] .atlas-discovery-tooltip strong { color: #abf8d2; }
+.atlas-globe[data-predicting] .atlas-discovery-tooltip small { color: #a0dbbc; }

@@ -1,0 +1,22 @@
+.venv/
+.cache/
+node_modules/
+dist/
+.env*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.pyc
+# The private course repository includes the datasets, measurement outputs,
+# compiled globe and staged inference artifacts needed for offline use.
+/artifacts/*
+!/artifacts/frontend/
+!/artifacts/release/
+!/artifacts/world/
+!/artifacts/usair*/
+!/artifacts/usair-summary.json
+*.log
+.DS_Store
+.vercel/
+/release/
+.ipynb_checkpoints/

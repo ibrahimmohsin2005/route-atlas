@@ -1,0 +1,63 @@
+dialog.airport-view {
+  padding:0; border:0; margin:0; width:100%; max-width:none; height:100dvh; max-height:none;
+  background:#090d12; color:#f7fafa; animation:land .47s .67s both;
+}
+.airport-view[open] {display:grid; grid-template-columns: minmax(0,1fr) clamp(340px,28vw,460px)}
+.airport-view::backdrop {background:transparent}
+@keyframes land {from{opacity:0} to{opacity:1}}
+.aerial-stage,.satellite {position:relative; overflow:hidden; background:#121f28}
+.satellite {position:absolute; inset:0; background:radial-gradient(#1c323b,#0b161b)}
+.satellite img {position:absolute; max-width:none; pointer-events:none}
+.satellite-pin {position:absolute; top:50%; left:50%; width:17px; height:17px; transform:translate(-50%,-50%); background:#112625; border:3px solid var(--mint); border-radius:50%; box-shadow:0 0 0 9px #91f8d347,0 0 24px #000}
+.satellite-pin span,.satellite-message,.tile-credit,.aerial-stage button {color:white; background:#080e14ea; border-radius:9px; padding:9px 15px}
+.satellite-pin span {position:absolute; bottom:25px; left:50%; transform:translateX(-50%); font-weight:700}
+.satellite-message {position:absolute; left:50%; top:62%; transform:translateX(-50%); text-align:center; font-size:14px; width:max-content; max-width:75%}
+.aerial-stage button {border:1px solid #ffffff40; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px}
+.aerial-stage button:hover {background:#183536}
+.aerial-stage button:disabled {opacity:.5}
+.back-earth {position:absolute; left:20px; top:max(20px,env(safe-area-inset-top)); font-weight:600}
+.tile-tools {position:absolute; right:16px; top:18px; display:grid; gap:6px}
+.tile-credit {position:absolute; bottom:0; left:0; font-size:11px; border-radius:0 8px 0 0; padding:5px 9px}
+.airport-view a {color:inherit}
+.airport-facts {padding:clamp(22px,3vw,46px); overflow:auto; margin:auto 0; max-height:100%}
+.airport-identity {color:var(--mint); display:flex; align-items:baseline; gap:14px; font:16px ui-monospace,monospace}
+.airport-identity strong {font:700 54px/1 system-ui; letter-spacing:-.05em}
+.airport-facts h2 {font-size:clamp(23px,2vw,34px); line-height:1.12; margin:18px 0 8px; letter-spacing:-.03em}
+.airport-facts p,.airport-facts small,.airport-facts dt {color:#adb8c4}
+.airport-facts dl {margin:32px 0}
+.airport-facts dl div {display:flex; gap:15px; justify-content:space-between; padding:16px 0; border-top:1px solid #ffffff24; font-size:15px}
+.airport-facts dd {margin:0; text-align:right; font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .airport-view[open] {grid-template-columns:1fr; grid-template-rows:54dvh auto; overflow:auto}
+  .airport-facts {overflow:visible; padding:23px; margin:0}
+  .airport-identity strong {font-size:36px}
+  .airport-facts h2 {margin-top:10px}
+  .airport-facts p {margin:5px 0}
+  .airport-facts dl {margin:16px 0}
+  .airport-facts dl div {padding:11px 0; font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){dialog.airport-view{animation:none}}
+
+.satellite-fallback {
+  container-type:size;
+  background:radial-gradient(ellipse at center,#163239 0%,#0b171e 52%,#080e14 100%);
+}
+.airport-regional {
+  position:absolute; top:50%; left:50%; width:min(78cqw,65cqh,590px); aspect-ratio:1;
+  transform:translate(-50%,-50%); border-radius:50%; overflow:hidden;
+  background:radial-gradient(circle,#203c4d,#111e27);
+  box-shadow:0 0 0 1px #a6dcd83b,0 0 42px #79d5ce30;
+}
+.airport-regional canvas {display:block; width:100%; height:100%}
+.regional-label {
+  position:absolute; top:max(76px,calc(env(safe-area-inset-top) + 54px)); left:20px;
+  padding:8px 11px; border:1px solid #a6dcd836; border-radius:8px;
+  background:#0b151be8; color:#dfefee; font-size:13px;
+}
+.regional-label span {display:block; margin-top:3px; color:#b9cece; font:11px ui-monospace,monospace}
+.regional-status {
+  position:absolute; bottom:31px; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:10px; width:max-content; max-width:calc(100% - 24px);
+  padding:4px 4px 4px 12px; border:1px solid #a6dcd836; border-radius:10px;
+  background:#080e14ed; font-size:13px;
+}

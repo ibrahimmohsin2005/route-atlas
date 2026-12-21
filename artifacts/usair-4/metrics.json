@@ -1,0 +1,157 @@
+{
+  "dataset": "usair-4",
+  "run_id": "0c2f8b31718695f8",
+  "data_digest": "dc6d513b884b6f54c07b42d724949a1e65ee28cadfb4051987dfe07bf1f1119a",
+  "graph_digest": "2d4811f8dce718f411091398b0291de7d3a455c4673e4bba48939a2ffc7eca35",
+  "feature_version": 1,
+  "settings": {
+    "seed": 42,
+    "max_nodes": 24,
+    "epochs": 18,
+    "batch_size": 128,
+    "patience": 5,
+    "learning_rate": 0.002,
+    "validation_fraction": 0
+  },
+  "fit_count": 3828,
+  "validation_count": 0,
+  "test_count": 424,
+  "test_positives": 212,
+  "reference_edges": 1914,
+  "reference_nodes": 332,
+  "threshold": 0.5,
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "cpu": "arm",
+    "logical_processors": 10,
+    "torch_threads": 1,
+    "python": "3.11.15",
+    "pytorch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit_learn": "1.9.1"
+  },
+  "always_listed": {
+    "roc_auc": 0.5,
+    "average_precision": 0.5,
+    "f1": 0.6666666666666666,
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "confusion": [
+      [
+        0,
+        212
+      ],
+      [
+        0,
+        212
+      ]
+    ]
+  },
+  "latency": {
+    "sample_count": 100,
+    "warmups": 10,
+    "feature_construction": {
+      "median_ms": 0.06160400062071858,
+      "p95_ms": 0.082131851286249
+    },
+    "whole_prediction": {
+      "median_ms": 0.2633755002534599,
+      "p95_ms": 0.29348510070121847
+    }
+  },
+  "seal": {
+    "roc_auc": 0.9734781060875757,
+    "average_precision": 0.969367426019784,
+    "f1": 0.9219858156028369,
+    "accuracy": 0.9221698113207547,
+    "precision": 0.9241706161137441,
+    "recall": 0.9198113207547169,
+    "confusion": [
+      [
+        196,
+        16
+      ],
+      [
+        17,
+        195
+      ]
+    ],
+    "validation_roc_auc": null,
+    "best_epoch": 18,
+    "epochs_trained": 18,
+    "training_seconds": 1.5658043329985958,
+    "parameter_count": 10274,
+    "median_ms": 0.07352050033659907,
+    "p95_ms": 0.07978124976943946,
+    "size_bytes": 47345
+  },
+  "walkpool": {
+    "roc_auc": 0.9788180847276611,
+    "average_precision": 0.975265544432724,
+    "f1": 0.9389671361502347,
+    "accuracy": 0.9386792452830188,
+    "precision": 0.9345794392523364,
+    "recall": 0.9433962264150944,
+    "confusion": [
+      [
+        198,
+        14
+      ],
+      [
+        12,
+        200
+      ]
+    ],
+    "validation_roc_auc": null,
+    "best_epoch": 18,
+    "epochs_trained": 18,
+    "training_seconds": 2.810693125000398,
+    "parameter_count": 3593,
+    "median_ms": 0.127811999846017,
+    "p95_ms": 0.13709580089198425,
+    "size_bytes": 21637
+  },
+  "cohorts": {
+    "isolated_airport": {
+      "pairs": 13,
+      "positives": 6,
+      "seal": {
+        "roc_auc": 1.0,
+        "average_precision": 1.0,
+        "f1": 0.9090909090909091,
+        "accuracy": 0.9230769230769231,
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "confusion": [
+          [
+            7,
+            0
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "walkpool": {
+        "roc_auc": 0.9047619047619048,
+        "average_precision": 0.9333333333333333,
+        "f1": 0.9090909090909091,
+        "accuracy": 0.9230769230769231,
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "confusion": [
+          [
+            7,
+            0
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      }
+    }
+  }
+}
