@@ -406,44 +406,48 @@ def disagreements(deck, world, predictions):
 
 def demo(deck):
     slide = new_slide(deck)
-    header(slide, 'Live comparison', 'Pick a pair, then reveal the record')
-    image(slide, 'route-predicted.png', 4.55, 1.78, 8.11,
-          alt='The desktop globe displays both live model scores and a separate Reveal record action.')
+    header(slide, 'Live demo', 'Predict, discover and explain')
+    image(slide, 'route-discovery.png', 4.55, 1.78, 8.11,
+          alt='The desktop globe displays ranked destinations from Karachi with archival record results.')
     steps = (
-        ('Choose two airports', 'Select Predict and click two airports.'),
-        ('Compare the models', 'Read both verdicts. Rotate, zoom, or inspect a score.'),
-        ('Reveal the record', 'Check which verdict matches the snapshot.'),
+        ('Predict a pair', 'Compare both scores, then reveal the record.'),
+        ('Discover from Karachi', 'Rank destinations. Reveal the top-ten matches.'),
+        ('Explain a score', 'Open a destination and inspect edge sensitivity.'),
     )
     for (head, body), y in zip(steps, (2.15, 3.58, 5.01)):
         fact(slide, .67, y, 3.62, head, body)
-    footer(slide, 9, 'Captured desktop comparison · SEAL solid mint · WalkPool dashed apricot · NASA globe imagery')
+    footer(slide, 9, 'Captured Discover view · NASA globe imagery')
     notes(slide, '6:45–8:30 · 105 seconds',
-          'Switch to the locally running site. Choose Predict and click two airports. The second pick runs both models. Tell the audience whether the pair is exploratory or held out. Exploratory pairs may have appeared in training. Ask which model the audience expects to match the record. Show the two real scores before using Reveal record.',
-          'Rotate or zoom the globe while the scores are visible. Use the model labels to identify the mint solid arc and apricot dashed arc. Mention that arc height distinguishes models and does not encode confidence. Reveal the answer and identify the correct verdicts.',
-          'With time remaining, hover to discover an airport and click for its overhead view. Choose Measure to connect any two airports and switch distance units. Done restores the comparison. Shared neighbors come from the frozen reference graph. If the local service or map stalls, switch back to the matching slide capture and explain each step. Continue without claiming a completed live reveal.')
+          'Spend about 30 seconds on Predict. Choose a prepared pair, read the scores, identify whether the pair is held out or exploratory, and reveal the archive entry.',
+          'Spend about 45 seconds on Discover. Select Karachi, choose WalkPool and set the cutoff to ten. Read the first few scores and reveal records. Five of ten suggestions match the snapshot. They recover five of the twelve hidden listings.',
+          'Spend about 30 seconds opening a suggestion and choosing Explain. Point to a visible edge and read both score changes after removing it. If the local service stalls, use captured comparisons on slides 8 and 9 and the explanation on slide 13.')
 
 
 def integration(deck):
     slide = new_slide(deck)
-    header(slide, 'Three.js and Gradio', 'Prediction and reveal use separate calls')
-    image(slide, 'route-inspection.png', 6.12, 2.13, 6.55,
-          alt='Local airport inspection shows Chicago O’Hare from above with coordinates, elevation, runway details and time zone.')
-    for i, (endpoint, detail) in enumerate((('/pairs', 'Airport catalog, test pairs and metrics'),
-                                           ('/compare', 'Live outputs from both trained models'),
-                                           ('/reveal', 'Historical listing and known carriers'))):
-        y = 2.15 + i * .86
-        text(slide, endpoint, .65, y, 5.15, .31, size=19, color=MINT, bold=True)
-        text(slide, detail, .65, y + .36, 5.18, .35, size=16, color=SOFT)
-    line(slide, .65, 4.91, 5.62, 4.91)
-    text(slide, 'Verified locally with the Gradio JS client', .65, 5.14, 5.14, .61, size=19, bold=True)
-    text(slide, 'The model cards, Gradio Space and website await public deployment.', .65, 5.94, 5.0, .77, size=16, color=MUTED)
-    text(slide, 'EOxCloudless by EOX IT Services GmbH · Modified Copernicus Sentinel data 2024 · CC BY-NC-SA 4.0',
-         6.12, 6.35, 6.55, .37, size=10, color=MUTED, hyperlink=EOX)
-    footer(slide, 10, 'React Three Fiber / Three.js · Gradio Space bundle staged locally · Airport metadata from OpenFlights and OurAirports')
+    header(slide, 'Three.js and Gradio', 'Six calls connect the local workflow')
+    groups = (
+        ('Pair comparison', (('/pairs', 'Catalog, held-out pairs and metrics'),
+                             ('/compare', 'Scores the pair with both checkpoints'),
+                             ('/reveal', 'Looks up the listing and carrier names'))),
+        ('Discovery and explanation', (('/discover', 'Returns up to 20 destinations per model'),
+                                       ('/recover', 'Checks ranked candidates against the archive'),
+                                       ('/explain', 'Returns the subgraph and edge-removal deltas'))),
+    )
+    for x, (label, calls) in zip((.65, 6.8), groups):
+        text(slide, label, x, 2.08, 5.65, .42, size=23, bold=True)
+        for i, (endpoint, detail) in enumerate(calls):
+            y = 2.76 + i * .95
+            text(slide, endpoint, x, y, 5.65, .31, size=19, color=MINT, bold=True)
+            text(slide, detail, x, y + .35, 5.65, .35, size=16, color=SOFT)
+    line(slide, .65, 5.68, 12.66, 5.68)
+    text(slide, 'Gradio JavaScript client verified locally', .65, 5.96, 5.92, .48, size=19, bold=True)
+    text(slide, 'Model repositories, Space and site await publication.', 6.8, 5.96, 5.86, .63, size=16, color=SOFT)
+    footer(slide, 10, 'React Three Fiber / Three.js · Gradio Space staged locally')
     notes(slide, '8:30–9:25 · 55 seconds',
-          'The browser renders Earth in WebGL through Three.js, which projects the great-circle paths for the SVG overlays. The JavaScript client calls the local staged Gradio API. The comparison endpoint runs both saved CPU models on the frozen graph, and the separate reveal endpoint checks the historical record. A shared run ID and the canonical pair protect the display from stale or inconsistent responses.',
-          'Airport inspection opens overhead Sentinel-2 imagery and contextual metadata. It does not contribute features to the graph models.',
-          'Local integration has been verified. Public model repositories, the hosted Space, and the website were still pending public deployment when this deck was generated. A local test establishes the integration, while public URL verification is a separate release step.')
+          'The Gradio JavaScript client calls the staged service. The same service backs the local FastAPI endpoints. Pair comparison and discovery use the original CPU checkpoints, and each has a separate archive lookup.',
+          'Explain rebuilds and rescores perturbed inputs using the same checkpoints. The run ID and selected IDs associate results with the current workflow.',
+          'The model repositories, hosted Space and website await publication and public URL verification.')
 
 
 def conclusion(deck, world):
@@ -497,8 +501,50 @@ def references(deck):
           'Local run files provide the exact measured results. The Python implementation names and setup are in docs/models.md. Package versions are pinned in requirements.txt and web/package-lock.json.')
 
 
+def discovery_appendix(deck):
+    study = read_json('artifacts/evaluation.json')
+    ranking = study['ranking']
+    assert study['source_run_id'] == read_json('artifacts/world/metrics.json')['run_id']
+    slide = new_slide(deck)
+    header(slide, 'Appendix   /   Route Atlas experiments', 'Recovering hidden routes from Karachi', title_size=36)
+    image(slide, 'route-discovery.png', .65, 1.91, 7.8,
+          alt='The discovery view shows the destination shortlist for Karachi.')
+    fact(slide, 8.77, 2.01, 3.85, '5 hits in the top 10',
+         'WalkPool ranked 3,256 candidates. The archive held 12 hidden links.', accent=APRICOT)
+    fact(slide, 8.77, 3.62, 3.85, f"Across {ranking['origin_count']} origins",
+         f"Mean precision at 10 was {pct(ranking['models']['seal']['precision_at_10'])} for SEAL and {pct(ranking['models']['walkpool']['precision_at_10'])} for WalkPool.", accent=MINT)
+    fact(slide, 8.77, 5.15, 3.85, 'Explain a prediction',
+         'Hide one nearby link. Run the same model again and measure the change.')
+    footer(slide, 13, 'Supplementary evaluation · artifacts/evaluation.json · OpenFlights historical records · NASA imagery')
+    notes(slide, 'Appendix · optional questions',
+          'Choose Discover and select Karachi. Reveal the records after explaining the two rankings. The original checkpoints are unchanged. The service scores all other airports after excluding reference neighbors and the fitting pool, including validation. It sorts by descending score and ascending destination ID for ties. A cross marks absence from the archive.',
+          'This is a strong example. The 48-origin average samples airports that have at least one hidden listing. Explain rebuilds the input after removing each visible edge. A positive delta means the original score was higher. WalkPool itself compares walks with and without the candidate edge.',
+          'The matched test contains 108 listed and 108 unlisted pairs. Original ROC-AUC falls to 0.6583 for SEAL and 0.8221 for WalkPool. Attribute experiments use separate copies of each architecture.')
+
+
+def study_appendix(deck):
+    slide = new_slide(deck)
+    header(slide, 'Appendix   /   Worldwide study', 'Results under harder conditions')
+    findings = (
+        ('Matched pairs', 'ROC-AUC fell to 0.6583 for SEAL and 0.8221 for WalkPool on 216 rows matched by distance and endpoint degree.'),
+        ('U.S. label holdout', 'On 2,067 U.S.-incident rows, ROC-AUC was 0.9759 and 0.9860 after removing U.S. fitting labels. The reference graph retained U.S. edges.'),
+        ('Calibration', 'Balanced-test Brier scores were 0.0663 and 0.0526. The scores concern archive labels in a balanced sample.'),
+        ('Separate input variants', 'With coordinates and elevation, full-test ROC-AUC reached 0.9838 and 0.9918 in separately retrained models.'),
+    )
+    for i, (label, detail) in enumerate(findings):
+        fact(slide, .65 + (i % 2) * 6.16, 2.22 + (i // 2) * 2.05, 5.7, label, detail,
+             accent=MINT if i % 2 == 0 else APRICOT)
+    footer(slide, 14, 'Supplementary evaluation · artifacts/evaluation.json')
+    notes(slide, 'Appendix · optional questions',
+          'All 216 matched test pairs share a reference neighbor. The five-heuristic logistic ensemble scored 0.7305 ROC-AUC on that subset.',
+          'The original checkpoints scored 0.9710 and 0.9864 on the same U.S.-incident subset. U.S. label removal left 5,614 fitting and validation rows. This is a transductive test with 2,374 U.S.-incident edges in the reference graph.',
+          'Three seeds on the fixed split gave mean ROC-AUC of 0.9722 and 0.9814. Bootstrap intervals condition on the source checkpoints and class balance. Shared airports can understate uncertainty.',
+          'WalkPool feature ablations scored 0.9804 without node features, 0.9797 without link features and 0.9817 without graph features. The live demo uses the two structural checkpoints.')
+
+
+
 def validate(deck):
-    assert len(deck.slides) == 12
+    assert len(deck.slides) == 14
     assert sum(shape.has_chart for slide in deck.slides for shape in slide.shapes) == 2
     for number, slide in enumerate(deck.slides, 1):
         assert len(slide.notes_slide.notes_text_frame.text) > 90, f'Slide {number} lacks notes'
@@ -532,6 +578,8 @@ def main():
     integration(deck)
     conclusion(deck, world)
     references(deck)
+    discovery_appendix(deck)
+    study_appendix(deck)
     validate(deck)
     OUTPUT.parent.mkdir(exist_ok=True)
     deck.save(OUTPUT)

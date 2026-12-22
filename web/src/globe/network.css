@@ -1,0 +1,94 @@
+.atlas-network-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.atlas-network-layer [data-tone] { --network-color: #aef9ec; }
+.atlas-network-layer [data-tone="origin"] { --network-color: #edfff9; }
+.atlas-network-layer [data-tone="active"] { --network-color: #edfff9; }
+.atlas-network-layer [data-tone="listed"] { --network-color: #78efb0; }
+.atlas-network-layer [data-tone="absent"] { --network-color: #ff898f; }
+.atlas-network-layer [data-tone="context"] { --network-color: #809bb3; }
+
+.atlas-network-edge {
+  fill: none;
+  stroke: var(--network-color);
+  stroke-width: 1.35px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+}
+
+.atlas-network-edge[data-tone="absent"] { stroke-dasharray: 4 3; }
+.atlas-network-edge[data-tone="context"] { stroke-width: 0.85px; opacity: 0.35; }
+.atlas-network-edge[data-active] {
+  stroke-width: 2.2px;
+  opacity: 1;
+  filter: drop-shadow(0 0 3px var(--network-color));
+}
+
+.atlas-network-point,
+.atlas-network-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.atlas-network-point {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--network-color);
+  outline: 1px solid #081827;
+  box-shadow: 0 0 7px var(--network-color);
+}
+
+.atlas-network-point[data-tone="origin"],
+.atlas-network-point[data-tone="active"] {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  outline: 1px solid var(--network-color);
+  outline-offset: 3px;
+}
+
+.atlas-network-point[data-tone="context"] {
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  box-shadow: none;
+  opacity: 0.72;
+}
+
+.atlas-network-label {
+  box-sizing: border-box;
+  min-width: 31px;
+  height: 16px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--network-color) 35%, transparent);
+  border-radius: 3px;
+  color: var(--network-color);
+  background: rgb(6 17 28 / 88%);
+  text-align: center;
+  font: 650 10px/14px ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.atlas-network-layer[data-focused] .atlas-network-edge:not([data-active]) { opacity: 0.42; }
+.atlas-network-layer[data-focused] .atlas-network-edge[data-tone="context"] { opacity: 0.29; }
+
+.atlas-network-edge,
+.atlas-network-label {
+  transition: stroke 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-network-edge,
+  .atlas-network-label { transition: none; }
+}
+
+.atlas-network-layer [data-tone="shared"] { --network-color: #82efce; }

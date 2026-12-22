@@ -34,6 +34,8 @@ def source(tmp_path):
         "threshold": 0.5,
         "settings": {"max_nodes": graph.max_nodes},
         "test_count": 2,
+        "fit_count": 0,
+        "validation_count": 0,
         "test_positives": 1,
         "latency": {"sample_count": 100},
         "environment": {"python": "3.11"},
@@ -64,7 +66,7 @@ def source(tmp_path):
         for index, (first, second) in enumerate(pairs)
     ])
     _write_json(source / "catalog.json", {
-        "run_id": predictor.run_id, "reference": reference, "pairs": pairs,
+        "run_id": predictor.run_id, "reference": reference, "pairs": pairs, "train_pairs": [],
         "airports": [{"id": node} for node in graph.node_ids],
     })
     _write_json(source / "answers.json", {

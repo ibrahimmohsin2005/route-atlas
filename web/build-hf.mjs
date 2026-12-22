@@ -26,6 +26,9 @@ app_file: index.html
 # Route Atlas
 
 Predict a historical nonstop listing by choosing two airports on the globe.
+Use Discover to rank destinations for one origin. Reveal the records to check
+the predictions. Explain measures how much individual graph edges affect each score.
+The models recover historical links and cannot confirm current service.
 [SEAL and WalkPool API](https://huggingface.co/spaces/${api}) · [NASA Earth imagery](earth/ATTRIBUTION.md)
 
 The historical snapshot comes from OpenFlights via Kaggle. Airport facts also use OurAirports.

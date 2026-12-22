@@ -1,3 +1,4 @@
+import Evaluation from './Evaluation'
 import {ArrowUpRight, X} from 'lucide-react'
 import {useEffect, useRef} from 'react'
 import {formatLatency, modelIds, modelNames} from './api'
@@ -55,6 +56,7 @@ function Benchmarks({catalog, openPair}: {catalog: Catalog | null; openPair: (se
           })}
         </div>
       </details>
+      <Evaluation run={catalog.run_id}/>
       <div className="benchmark-actions">
         <button className="action-button secondary-action" onClick={() => openPair('random')}>Open a test pair <ArrowUpRight size={17} /></button>
         {Boolean(catalog.disagreement_pairs?.length) && (
@@ -85,6 +87,11 @@ function Method({catalog}: {catalog: Catalog | null}) {
       <section className="method-context">
         <h3>Compact CPU adaptations</h3>
         <p>Both implementations use bounded one-hop neighborhoods and local node features. SEAL uses structural labels and degree features. WalkPool uses one attention head and walks of two to four steps.</p>
+      </section>
+      <section className="method-context">
+        <h3>Route Atlas experiments</h3>
+        <p>Discover ranks pair scores from a single airport. Explain hides one neighboring connection at a time and repeats the prediction. Mint markers identify shared neighbors. The highlighted line shows the link under test.</p>
+        <p>These are project extensions. WalkPool’s own comparison adds and removes the target link. The published studies report link prediction on benchmark networks, including USAir.</p>
       </section>
       <section className="method-context">
         <h3>Reading the predictions</h3>

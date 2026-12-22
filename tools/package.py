@@ -11,11 +11,14 @@ folders = ['src', 'space', 'tools', 'tests', 'notebooks', 'docs', 'data', 'artif
 files = ['package.json', 'web/dev.mjs', 'web/build-hf.mjs', 'README.md', 'requirements.txt', 'IMPLEMENTATION_PLAN.md', '.gitignore',
          'web/package.json', 'web/package-lock.json', 'web/tsconfig.json', 'web/index.html',
          'web/vite.config.ts', 'design/route-atlas-globe.png', 'design/route-atlas-globe-mobile.png',
-         'design/globe-prompts.md']
+         'design/globe-prompts.md', 'Route_Atlas_Paper_Proposal.pdf', 'Route_Atlas_Plan.pdf',
+         'web/print-guide.mjs']
 required = ['artifacts/frontend/index.html', 'artifacts/release/space/release.json',
             'artifacts/release/seal/model.json', 'artifacts/release/walkpool/model.json',
             'notebooks/Route_Atlas.ipynb', 'course/Route_Atlas_Report.pdf', 'course/Route_Atlas_Slides.pptx',
-            'course/Route_Atlas_Demo.mp4', 'course/Presenter_Notes.md']
+            'course/Route_Atlas_Demo.mp4', 'course/Presenter_Notes.md', 'docs/LEARNERS_GUIDE.md',
+            'course/Route_Atlas_Learners_Guide.html', 'course/Route_Atlas_Learners_Guide.pdf',
+            'docs/paper-scope.md', 'docs/evaluation.md', 'artifacts/evaluation.json']
 forbidden = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|hf_[a-zA-Z0-9]{25,}|gh[pousr]_[A-Za-z0-9]{35,}|sk-[a-zA-Z0-9_-]{40,}')
 def build():
     out.parent.mkdir(exist_ok=True)

@@ -148,6 +148,19 @@ airports. Both endpoints and up to {metrics['settings']['max_nodes'] - 2} adjace
 form the shared model input. The graph excludes the candidate edge before features are
 computed. The score threshold is {metrics['threshold']:.2f}.
 
+## Training and prediction
+
+This is a compact implementation trained from scratch on an undirected OpenFlights
+network. The worldwide protocol partitions historical links into a fixed reference
+graph, training listings and test listings. The labeled partitions also contain
+sampled unlisted pairs. Validation ROC-AUC selects the checkpoint during AdamW
+training. The objective is {"binary cross-entropy on logits" if name == "seal" else "mean squared error on sigmoid scores"}.
+
+Live features describe graph structure. Coordinates, passenger demand, runway data
+and airline names do not enter this checkpoint. Ranking eligible destinations reuses
+these same scores. Removing one local edge and rescoring measures sensitivity to that
+change, which cannot establish an airline’s reasons for operating a route.
+
 ## Held-out evaluation
 
 Run `{metrics['run_id']}` contains {metrics['test_count']:,} held-out pairs,
@@ -237,9 +250,20 @@ connection was recorded in the historical snapshot. Run `{run_id}` serves live C
 {source}
 
 Use `python app.py` to launch locally with Python {PYTHON_VERSION} and the pinned requirements.
-The Gradio endpoints are `/pairs`, `/compare` and `/reveal`. Use integer IDs from the
+Use `/compare` and `/reveal` for a pair, and `/explain` for one-link removal sensitivity.
+Call `/discover` for a single origin and `/recover` to check its rankings against the archive.
+Use integer IDs from the
 `airports` list in `/pairs`. Its separate `pairs` list defines the held-out benchmark.
 Other predictions are exploratory and may involve training examples.
+
+Discovery excludes the origin, its visible neighbors and all labeled training
+pairs, including validation. The response ranks up to 20 candidates per model.
+Recovery returns historical matches in rank order. An absent record can reflect
+incomplete coverage. Both operations concern the original snapshot.
+
+Explanation reports the original score minus the score after hiding one visible
+edge and rebuilding the neighborhood. Positive values mean that hiding the edge
+decreased the score. These diagnostics reuse the same two models as comparison.
 
 ## Data attribution
 

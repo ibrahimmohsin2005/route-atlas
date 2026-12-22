@@ -90,9 +90,20 @@ class ReferenceGraph:
         Random(42).shuffle(shuffled)
         self._rank = {node: rank for rank, node in enumerate(shuffled)}
 
-    def _nodes(self, first: int, second: int) -> list[int]:
-        first_neighbors = self.neighbors[first]
-        second_neighbors = self.neighbors[second]
+    def _neighbors(self, node, removed):
+        neighbors = self.neighbors[node]
+        if removed is None:
+            return neighbors
+        first, second = removed
+        if node == first:
+            return neighbors - {second}
+        if node == second:
+            return neighbors - {first}
+        return neighbors
+
+    def enclosing_nodes(self, first: int, second: int, removed=None) -> list[int]:
+        first_neighbors = self._neighbors(first, removed)
+        second_neighbors = self._neighbors(second, removed)
         shared = first_neighbors & second_neighbors
         first_only = sorted(first_neighbors - shared - {second}, key=self._rank.__getitem__)
         second_only = sorted(second_neighbors - shared - {first}, key=self._rank.__getitem__)
@@ -103,7 +114,7 @@ class ReferenceGraph:
         )
         return [first, second, *islice(eligible, self.max_nodes - 2)]
 
-    def subgraphs(self, pairs) -> Subgraphs:
+    def subgraphs(self, pairs, *, removed_edges=None) -> Subgraphs:
         """Extract both endpoints and their neighbors, with the target edge removed."""
         pairs = list(pairs)
         shape = (len(pairs), self.max_nodes)
@@ -112,17 +123,19 @@ class ReferenceGraph:
         degree = np.zeros((*shape, 2), dtype=np.float32)
         drnl = np.zeros(shape, dtype=np.int64)
 
-        for row, pair in enumerate(pairs):
+        if removed_edges is None:
+            removed_edges = [None] * len(pairs)
+        for row, (pair, removed) in enumerate(zip(pairs, removed_edges, strict=True)):
             first, second = sorted(map(int, pair))
             if first == second:
                 raise ValueError("A candidate needs two distinct airports")
-            nodes = self._nodes(first, second)
+            nodes = self.enclosing_nodes(first, second, removed)
             node_positions = {node: pos for pos, node in enumerate(nodes)}
             local_neighbors = []
             full_degrees = []
 
             for pos, node in enumerate(nodes):
-                neighbors = self.neighbors[node]
+                neighbors = self._neighbors(node, removed)
                 inside = neighbors.intersection(node_positions)
                 full_degree = len(neighbors)
                 if pos < 2 and nodes[1 - pos] in inside:
@@ -261,15 +274,19 @@ class Predictor:
         self.run_id = run_id
 
     @torch.inference_mode()
-    def predict(self, pairs, batch_size: int = 256) -> dict[str, list[float]]:
+    def predict(self, pairs, batch_size: int = 256, *, removed_edges=None) -> dict[str, list[float]]:
         if batch_size < 1:
             raise ValueError("batch_size must be positive")
         result = {name: [] for name in self.models}
         pairs = iter(pairs)
+        removed_edges = None if removed_edges is None else iter(removed_edges)
         while batch := list(islice(pairs, batch_size)):
-            graphs = self.graph.subgraphs(batch)
+            removed = None if removed_edges is None else islice(removed_edges, len(batch))
+            graphs = self.graph.subgraphs(batch, removed_edges=removed)
             for name, model in self.models.items():
                 result[name].extend(model(graphs).sigmoid().tolist())
+        if removed_edges is not None and next(removed_edges, ...) is not ...:
+            raise ValueError("Each candidate must have exactly one removal entry")
         return result
 
     @torch.inference_mode()

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img"><title>Masked graph and adjacency matrix</title><rect width="760" height="220" rx="16" fill="#091b31"/><text x="191" y="35" font-family="Arial,sans-serif" font-weight="700" font-size="19" text-anchor="middle" fill="#70efca">Candidate A–B hidden</text>
+<path d="M158 144L230 73" stroke="#70efca" stroke-width="4" stroke-linecap="round"/>
+<path d="M302 144L230 73" stroke="#70efca" stroke-width="4" stroke-linecap="round"/>
+<path d="M158 144L72 144" stroke="#a9bfdc" stroke-width="4" stroke-linecap="round"/>
+<circle cx="158" cy="144" r="21" fill="#70efca"/>
+<text x="158" y="150" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">A</text>
+<circle cx="302" cy="144" r="21" fill="#70efca"/>
+<text x="302" y="150" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">B</text>
+<circle cx="230" cy="73" r="21" fill="#f4f8ff"/>
+<text x="230" y="79" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">C</text>
+<circle cx="72" cy="144" r="21" fill="#f4f8ff"/>
+<text x="72" y="150" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">D</text>
+<text x="193" y="201" font-family="Arial,sans-serif" font-weight="500" font-size="16" text-anchor="middle" fill="#a9bfdc">Three undirected links</text>
+<path d="M380 22L380 198" stroke="#55718c" stroke-width="2" stroke-linecap="round"/>
+<text x="513" y="40" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">A</text>
+<text x="457" y="79" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">A</text>
+<text x="513" y="79" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="563" y="79" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="613" y="79" font-family="Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#f4f8ff">1</text>
+<text x="663" y="79" font-family="Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#f4f8ff">1</text>
+<text x="563" y="40" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">B</text>
+<text x="457" y="117" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">B</text>
+<text x="513" y="117" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="563" y="117" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="613" y="117" font-family="Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#f4f8ff">1</text>
+<text x="663" y="117" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="613" y="40" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">C</text>
+<text x="457" y="155" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">C</text>
+<text x="513" y="155" font-family="Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#f4f8ff">1</text>
+<text x="563" y="155" font-family="Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#f4f8ff">1</text>
+<text x="613" y="155" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="663" y="155" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="663" y="40" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">D</text>
+<text x="457" y="193" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#70efca">D</text>
+<text x="513" y="193" font-family="Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#f4f8ff">1</text>
+<text x="563" y="193" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="613" y="193" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="663" y="193" font-family="Arial,sans-serif" font-weight="400" font-size="20" text-anchor="middle" fill="#a9bfdc">0</text></svg>

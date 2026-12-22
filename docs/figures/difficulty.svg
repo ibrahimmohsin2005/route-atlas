@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" role="img"><title>ROC-AUC by test set</title><rect width="760" height="256" rx="16" fill="#091b31"/><text x="22" y="31" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="start" fill="#f4f8ff">ROC-AUC</text>
+<text x="302" y="31" font-family="Arial,sans-serif" font-weight="700" font-size="17" text-anchor="middle" fill="#70efca">Full test</text>
+<text x="527" y="31" font-family="Arial,sans-serif" font-weight="700" font-size="17" text-anchor="middle" fill="#ffb884">Matched subset</text>
+<text x="22" y="77" font-family="Arial,sans-serif" font-weight="700" font-size="17" text-anchor="start" fill="#f4f8ff">SEAL</text>
+<path d="M150 61L652 61" stroke="#254058" stroke-width="8" stroke-linecap="round"/>
+<path d="M150 61L635.6348 61" stroke="#70efca" stroke-width="8" stroke-linecap="round"/>
+<text x="707" y="66" font-family="Arial,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#70efca">0.9674</text>
+<path d="M150 83L652 83" stroke="#254058" stroke-width="8" stroke-linecap="round"/>
+<path d="M150 83L480.46659999999997 83" stroke="#ffb884" stroke-width="8" stroke-linecap="round"/>
+<text x="707" y="88" font-family="Arial,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#ffb884">0.6583</text>
+<text x="22" y="137" font-family="Arial,sans-serif" font-weight="700" font-size="17" text-anchor="start" fill="#f4f8ff">WalkPool</text>
+<path d="M150 121L652 121" stroke="#254058" stroke-width="8" stroke-linecap="round"/>
+<path d="M150 121L642.6125999999999 121" stroke="#70efca" stroke-width="8" stroke-linecap="round"/>
+<text x="707" y="126" font-family="Arial,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#70efca">0.9813</text>
+<path d="M150 143L652 143" stroke="#254058" stroke-width="8" stroke-linecap="round"/>
+<path d="M150 143L562.6942 143" stroke="#ffb884" stroke-width="8" stroke-linecap="round"/>
+<text x="707" y="148" font-family="Arial,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#ffb884">0.8221</text>
+<text x="22" y="197" font-family="Arial,sans-serif" font-weight="700" font-size="17" text-anchor="start" fill="#f4f8ff">Logistic</text>
+<path d="M150 181L652 181" stroke="#254058" stroke-width="8" stroke-linecap="round"/>
+<path d="M150 181L602.6032 181" stroke="#70efca" stroke-width="8" stroke-linecap="round"/>
+<text x="707" y="186" font-family="Arial,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#70efca">0.9016</text>
+<path d="M150 203L652 203" stroke="#254058" stroke-width="8" stroke-linecap="round"/>
+<path d="M150 203L516.711 203" stroke="#ffb884" stroke-width="8" stroke-linecap="round"/>
+<text x="707" y="208" font-family="Arial,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#ffb884">0.7305</text>
+<text x="150" y="241" font-family="Arial,sans-serif" font-weight="500" font-size="15" text-anchor="middle" fill="#a9bfdc">0</text>
+<text x="401" y="241" font-family="Arial,sans-serif" font-weight="500" font-size="15" text-anchor="middle" fill="#a9bfdc">0.5</text>
+<text x="652" y="241" font-family="Arial,sans-serif" font-weight="500" font-size="15" text-anchor="middle" fill="#a9bfdc">1.0</text></svg>

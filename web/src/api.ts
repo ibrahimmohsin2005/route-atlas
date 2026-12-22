@@ -1,4 +1,4 @@
-import type {Airport, Catalog, Comparison, Metric, ModelId, ModelResult, Pair, Reveal} from './types'
+import type {Airport, Catalog, Comparison, Metric, ModelId, ModelResult, Pair, Reveal, Ranking, Recovery, Evidence} from './types'
 
 export const modelIds = ['seal', 'walkpool'] as const
 export const modelNames: Record<ModelId, string> = {seal: 'SEAL', walkpool: 'WalkPool'}
@@ -119,7 +119,7 @@ function connectSpace(id: string, signal: AbortSignal) {
   }).finally(() => signal.removeEventListener('abort', forget))
 }
 
-async function transport(operation: 'pairs' | 'compare' | 'reveal', signal: AbortSignal, ids?: Pair): Promise<unknown> {
+async function transport(operation: 'pairs' | 'compare' | 'reveal' | 'discover' | 'recover' | 'explain', signal: AbortSignal, ids?: Pair | [number]): Promise<unknown> {
   if (spaceId) {
     const client = await connectSpace(spaceId, signal)
     signal.throwIfAborted()
@@ -239,4 +239,60 @@ export function formatScore(score: number): string {
 export function formatLatency(milliseconds: number): string {
   if (milliseconds > 0 && milliseconds < .001) return '<0.001 ms'
   return `${milliseconds.toFixed(milliseconds < 1 ? 3 : 1)} ms`
+}
+
+export async function discover(signal:AbortSignal, origin:number, catalog:Catalog):Promise<Ranking> {
+  const result = record(await transport('discover',signal,[origin]))
+  check(result.run_id === catalog.run_id && result.origin === origin)
+  const candidates = integer(result.candidates)
+  const ids = new Set(catalog.airports.map(a => a.id))
+  check(candidates < ids.size)
+  function rows(model:ModelId) {
+    const ranking = list(record(result.models)[model]).map(item => {
+      const row = record(item)
+      const id = integer(row.id)
+      check(ids.has(id) && id !== origin)
+      return {id,score:number(row.score,0,1)}
+    })
+    check(ranking.length === Math.min(20,candidates) && new Set(ranking.map(r => r.id)).size === ranking.length)
+    check(ranking.every((row,i) => i === 0 || ranking[i-1].score >= row.score))
+    return ranking
+  }
+  return {origin,candidates,models:{seal:rows('seal'),walkpool:rows('walkpool')}}
+}
+
+export async function recover(signal:AbortSignal, ranking:Ranking, run:string):Promise<Recovery> {
+  const result = record(await transport('recover',signal,[ranking.origin]))
+  check(result.run_id === run && result.origin === ranking.origin)
+  const hidden = integer(result.hidden)
+  check(hidden <= ranking.candidates)
+  function outcomes(model:ModelId) {
+    const entry = record(record(result.models)[model])
+    const listed = list(entry.listed).map(boolean)
+    const first_rank = entry.first_rank === null ? null : integer(entry.first_rank)
+    check(listed.length === ranking.models[model].length && listed.filter(Boolean).length <= hidden)
+    check(first_rank === null ? hidden === 0 : hidden > 0 && first_rank > 0 && first_rank <= ranking.candidates)
+    check(listed.includes(true) ? first_rank === listed.indexOf(true)+1 : first_rank === null || first_rank > listed.length)
+    return {listed,first_rank}
+  }
+  return {hidden,models:{seal:outcomes('seal'),walkpool:outcomes('walkpool')}}
+}
+
+export async function explain(signal:AbortSignal, ids:Pair, catalog:Catalog):Promise<Evidence> {
+  const result = record(await transport('explain',signal,ids))
+  confirmIdentity(result,ids,catalog.run_id)
+  const airports = new Set(catalog.airports.map(a => a.id))
+  const nodes = list(result.nodes).map(integer)
+  const shared = list(result.shared).map(integer)
+  check(nodes.length <= 24 && nodes.every(id => airports.has(id)) && new Set(nodes).size === nodes.length)
+  check(ids.every(id => nodes.includes(id)) && shared.every(id => nodes.includes(id) && !ids.includes(id)))
+  const edges = list(result.edges).map(item => {
+    const entry = record(item)
+    const a = integer(entry.a), b = integer(entry.b)
+    check(a !== b && nodes.includes(a) && nodes.includes(b) && pairKey([a,b]) !== pairKey(ids))
+    const delta = record(entry.delta)
+    return {a,b,delta:{seal:number(delta.seal,-1,1),walkpool:number(delta.walkpool,-1,1)}}
+  })
+  check(new Set(edges.map(({a,b}) => pairKey([a,b]))).size === edges.length)
+  return {nodes,shared,edges}
 }

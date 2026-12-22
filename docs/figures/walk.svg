@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img"><title>Two-step probability from A through C to B</title><rect width="760" height="220" rx="16" fill="#091b31"/><text x="190" y="34" font-family="Arial,sans-serif" font-weight="700" font-size="19" text-anchor="middle" fill="#70efca">Without A–B</text>
+<path d="M158 141L230 70" stroke="#70efca" stroke-width="4" stroke-linecap="round"/>
+<path d="M302 141L230 70" stroke="#70efca" stroke-width="4" stroke-linecap="round"/>
+<path d="M158 141L72 141" stroke="#a9bfdc" stroke-width="4" stroke-linecap="round"/>
+<circle cx="158" cy="141" r="21" fill="#70efca"/>
+<text x="158" y="147" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">A</text>
+<circle cx="302" cy="141" r="21" fill="#70efca"/>
+<text x="302" y="147" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">B</text>
+<circle cx="230" cy="70" r="21" fill="#f4f8ff"/>
+<text x="230" y="76" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">C</text>
+<circle cx="72" cy="141" r="21" fill="#f4f8ff"/>
+<text x="72" y="147" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">D</text>
+<path d="M380 20L380 200" stroke="#55718c" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="34" font-family="Arial,sans-serif" font-weight="700" font-size="19" text-anchor="middle" fill="#ffb884">With A–B</text>
+<path d="M538 141L610 70" stroke="#70efca" stroke-width="4" stroke-linecap="round"/>
+<path d="M682 141L610 70" stroke="#70efca" stroke-width="4" stroke-linecap="round"/>
+<path d="M538 141L452 141" stroke="#a9bfdc" stroke-width="4" stroke-linecap="round"/>
+<path d="M538 141L682 141" stroke="#ffb884" stroke-width="4" stroke-linecap="round"/>
+<circle cx="538" cy="141" r="21" fill="#70efca"/>
+<text x="538" y="147" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">A</text>
+<circle cx="682" cy="141" r="21" fill="#70efca"/>
+<text x="682" y="147" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">B</text>
+<circle cx="610" cy="70" r="21" fill="#f4f8ff"/>
+<text x="610" y="76" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">C</text>
+<circle cx="452" cy="141" r="21" fill="#f4f8ff"/>
+<text x="452" y="147" font-family="Arial,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#091b31">D</text>
+<text x="190" y="200" font-family="Arial,sans-serif" font-weight="500" font-size="19" text-anchor="middle" fill="#f4f8ff">P²[A,B]  =  ½ × ½  =  1/4</text>
+<text x="570" y="200" font-family="Arial,sans-serif" font-weight="500" font-size="19" text-anchor="middle" fill="#f4f8ff">P²[A,B]  =  ⅓ × ½  =  1/6</text></svg>

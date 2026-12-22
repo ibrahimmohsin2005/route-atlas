@@ -50,7 +50,7 @@ try {
   await button('Reveal record').click()
   await page.locator('.record-result.is-listed').waitFor()
   await button('Benchmarks').click()
-  await page.locator('.metrics-table').waitFor()
+  await page.locator('.metrics-wrap .metrics-table').waitFor()
   assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
   console.log('Offline globe, airport view, measurement, both models, reveal and benchmarks passed with zero external HTTP requests.')

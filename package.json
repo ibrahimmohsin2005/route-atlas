@@ -5,6 +5,6 @@
     "dev": "node web/dev.mjs",
     "build": "npm --prefix web run build:local",
     "build:hf": "node web/build-hf.mjs",
-    "test": "node --test web/tests/geometry.mjs web/tests/distance.mjs"
+    "test": "node --test web/tests/geometry.mjs web/tests/distance.mjs web/tests/network-geometry.mjs"
   }
 }

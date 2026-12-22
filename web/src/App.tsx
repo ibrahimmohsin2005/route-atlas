@@ -1,8 +1,9 @@
 import {
   ArrowLeftRight, ArrowUpRight, ChevronDown, Crosshair, LoaderCircle, Maximize, Menu, Minimize,
-  Minus, Network, Plus, Shuffle, X, Ruler, ChartNoAxesColumn, BookOpen, Eye, History, MousePointer2, Route,
+  Radar, ScanSearch, Minus, Network, Plus, Shuffle, X, Ruler, ChartNoAxesColumn, BookOpen, Eye, History, MousePointer2, Route,
 } from 'lucide-react'
 import {useEffect, useMemo, useRef, useState} from 'react'
+import {useNetwork, type NetworkTool} from './NetworkPanel'
 import PairDock from './PairDock'
 import AirportDetail from './AirportDetail'
 import AirportPicker from './AirportPicker'
@@ -87,6 +88,9 @@ export default function App() {
   const [selection, setSelection] = useState<{pair: Pair; fromDisagreement: boolean} | null>(null)
   const [picker, setPicker] = useState<AirportField | null>(null)
   const [tool, setTool] = useState<{mode:'predict'|'measure'; points:Airport[]} | null>(null)
+  const [networkTool,setNetworkTool] = useState<NetworkTool|null>(null)
+  const discoverButton = useRef<HTMLButtonElement>(null)
+  const explainButton = useRef<HTMLButtonElement>(null)
   const measurement = tool?.mode === 'measure' ? tool.points : null
   const prediction = tool?.mode === 'predict' ? tool.points : null
   const [predictionCommit, setPredictionCommit] = useState(0)
@@ -116,11 +120,27 @@ export default function App() {
   const heldOut = selected && index?.benchmark.has(pairKey(selected))
   const destinations = useMemo(() => index?.all.filter(a => a.id !== origin?.id) ?? [], [origin,index])
 
+  function openNetwork(next:NetworkTool|null) {
+    setPicker(null)
+    setMenu(false)
+    setActiveModel(null)
+    setInspected(null)
+    setTool(null)
+    setNetworkTool(next)
+    if (!next) {
+      const trigger = networkTool?.mode === 'discover' ? discoverButton : explainButton
+      requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}))
+    }
+  }
+  const chooseDiscovery = (airport:Airport|null) => openNetwork({mode:'discover',origin:airport})
+  const {network,panel} = useNetwork(networkTool,catalog,index,chooseDiscovery,predictPair,()=>openNetwork(null))
+
   function openTool(mode: 'predict'|'measure'|null, points: Airport[] = []) {
     setPicker(null)
     setMenu(false)
     setActiveModel(null)
     setInspected(null)
+    setNetworkTool(null)
     setTool(mode ? {mode,points} : null)
     if (!mode) (prediction ? predictButton : measureButton).current?.focus({preventScroll:true})
   }
@@ -160,6 +180,7 @@ export default function App() {
     setComparisonState({status: 'idle'})
     setRevealState({status: 'idle'})
     setTool(null)
+    setNetworkTool(null)
     setSelection({pair: ids, fromDisagreement})
     setShowShared(false)
     setActiveModel(null)
@@ -257,12 +278,13 @@ export default function App() {
         setMenu(false)
         menuTrigger.current?.focus()
       }
+      else if (networkTool) openNetwork(null)
       else if (tool) openTool(null)
       else setActiveModel(null)
     }
     window.addEventListener('keydown', onEscape)
     return () => window.removeEventListener('keydown', onEscape)
-  }, [dialog, inspected, picker, menu, tool])
+  }, [dialog, inspected, picker, menu, tool, networkTool])
 
   useEffect(() => {
     if (!picker && !menu) return
@@ -340,7 +362,7 @@ export default function App() {
   const dataStatus = catalog ? 'Historical data' : catalogState.status === 'error' ? 'Connection unavailable' : 'Connecting'
 
   return (
-    <main className="atlas" data-measuring={measurement !== null || undefined} data-predicting={!!prediction || undefined}>
+    <main className="atlas" data-network={network?.mode} data-measuring={measurement !== null || undefined} data-predicting={!!prediction || undefined}>
       <header className="atlas-header">
         <h1 className="brand"><span className="brand-mark" aria-hidden><i /><i /><i /></span>Route Atlas</h1>
         <span className="data-status" title={catalog?.snapshot}><History size={13} />{dataStatus}</span>
@@ -349,6 +371,11 @@ export default function App() {
             aria-pressed={!!prediction} title={prediction ? 'Cancel prediction' : 'Pick two airports to run SEAL and WalkPool'}
             onClick={() => prediction ? openTool(null) : openTool('predict')}>
             {prediction ? <X size={18}/> : <Route size={18}/>}{prediction ? 'Cancel' : 'Predict'}
+          </button>
+          <button className="nav-text discover-toggle" ref={discoverButton} disabled={!catalog} aria-label="Discover routes"
+            title="Discover missing routes from one airport" aria-pressed={network?.mode==='discover'}
+            onClick={()=>network?.mode==='discover' ? openNetwork(null) : chooseDiscovery(null)}>
+            <Radar size={18}/><span>Discover</span>
           </button>
           <button ref={measureButton} className="measure-toggle" disabled={!catalog} aria-label="Measure distance"
             title="Measure distance" aria-pressed={!!measurement} onClick={() => openTool(measurement ? null : 'measure')}>
@@ -373,7 +400,7 @@ export default function App() {
 
       <div className="atlas-stage" aria-label="Interactive Earth">
         {origin && destination && index ? (
-          <Globe origin={origin} destination={destination} comparison={comparison} command={command}
+          <Globe network={network} origin={origin} destination={destination} comparison={comparison} command={command}
             airports={index.all} discoveryEnabled={!dialog && !menu && !inspected && (!picker || !!tool)}
             measurement={measurement} distanceUnit={distanceUnit} onMeasure={pickAirport}
             prediction={prediction} onPredict={pickAirport} predictionCommit={predictionCommit}
@@ -390,10 +417,10 @@ export default function App() {
             <button className="icon-button" onClick={() => issueCommand('in')} aria-label="Zoom in" title="Zoom in"><Plus /></button>
             <button className="icon-button" onClick={() => issueCommand('out')} aria-label="Zoom out" title="Zoom out"><Minus /></button>
             <button className="icon-button" onClick={() => issueCommand('reset')} aria-label="Recenter globe" title="Recenter globe"><Crosshair /></button>
-            {!tool && comparison && <button className="icon-button shared-tool" onClick={() => setShowShared(value => !value)}
+            {!tool && !network && comparison && <button className="icon-button shared-tool" onClick={() => setShowShared(value => !value)}
               aria-pressed={showShared} aria-label="Shared airports" title="Shared airports"><Network size={20} /></button>}
           </div>
-          {!tool && !picker && !statusNotice && !selection?.fromDisagreement &&
+          {!tool && !network && !picker && !statusNotice && !selection?.fromDisagreement &&
             <p className="gesture-hint"><MousePointer2 size={14} /><span className="with-mouse">Hover to find airports</span><span className="with-touch">Tap to explore airports</span></p>}
         </>
       )}
@@ -402,7 +429,7 @@ export default function App() {
         <div className="atlas-menu glass" id="atlas-menu">
           <button className="nav-text" onClick={() => openDialog('benchmarks', menuTrigger.current)}>Benchmarks <ArrowUpRight size={17} /></button>
           <button className="nav-text" onClick={() => openDialog('method', menuTrigger.current)}>Method <ArrowUpRight size={17} /></button>
-          {!tool && comparison && <button className="nav-text" onClick={() => { setShowShared(value => !value); setMenu(false) }} aria-pressed={showShared}>
+          {!tool && !network && comparison && <button className="nav-text" onClick={() => { setShowShared(value => !value); setMenu(false) }} aria-pressed={showShared}>
             Shared airports <Network size={17} />
           </button>}
           {origin && <button className="nav-text" onClick={() => { issueCommand('reset'); setMenu(false) }}>Recenter globe <Crosshair size={17} /></button>}
@@ -427,7 +454,9 @@ export default function App() {
           onPredict={predictPair} />
       )}
 
-      {!tool && catalog && selected && origin && destination && (
+      {panel}
+
+      {!tool && !network && catalog && selected && origin && destination && (
         <section className="dock-wrap comparison-wrap" aria-label="Route comparison">
           <span className="sample-kind" title={heldOut ? 'This pair is part of the original benchmark.' : 'This pair may have appeared in training. It does not count towards benchmark results.'}>
             {heldOut ? 'Held-out test' : 'Exploratory'} <span>· Historical routes</span>
@@ -455,6 +484,10 @@ export default function App() {
                 open={activeModel === id} onToggle={() => setActiveModel(previous => previous === id ? null : id)} />)}
             </div>
             <div className="dock-action">
+              {comparison && <button ref={explainButton} className="nav-text explain-toggle" aria-label="Explain prediction"
+                title="Explain prediction" onClick={()=>openNetwork({mode:'explain',origin,destination,comparison})}>
+                <ScanSearch size={18}/><span>Explain</span>
+              </button>}
               {record ? (
                 <div className={`record-result${record.listed ? ' is-listed' : ''}`} role="status">
                   <strong>{record.listed ? 'Nonstop listing found' : 'No nonstop listing in this snapshot'}</strong>
@@ -482,7 +515,7 @@ export default function App() {
         closeDialog(routeTrigger.current)
         shufflePair(source)
       }} />}
-      {inspected && <AirportDetail airport={inspected} onPredict={() => openTool('predict',[inspected])} onMeasure={() => openTool('measure',[inspected])} onClose={() => setInspected(null)} />}
+      {inspected && <AirportDetail airport={inspected} onDiscover={()=>chooseDiscovery(inspected)} onPredict={() => openTool('predict',[inspected])} onMeasure={() => openTool('measure',[inspected])} onClose={() => setInspected(null)} />}
     </main>
   )
 }

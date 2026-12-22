@@ -69,10 +69,10 @@ def _scores(model, graphs: Subgraphs, batch_size: int) -> np.ndarray:
     ]).numpy()
 
 
-def _fit(name, graphs, labels, fit, validation, args):
+def _fit(name, graphs, labels, fit, validation, args, *, model_factory=make_model):
     torch.manual_seed(args.seed)
     generator = np.random.default_rng(args.seed)
-    model = make_model(name, args.max_nodes)
+    model = model_factory(name, args.max_nodes)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
     if len(validation):
         validation_graphs = graphs[validation]

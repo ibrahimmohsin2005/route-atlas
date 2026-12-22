@@ -17,9 +17,20 @@ connection was recorded in the historical snapshot. Run `28beba1ffd1eaeea` serve
 The staged Space ships with both verified model checkpoints.
 
 Use `python app.py` to launch locally with Python 3.11 and the pinned requirements.
-The Gradio endpoints are `/pairs`, `/compare` and `/reveal`. Use integer IDs from the
+Use `/compare` and `/reveal` for a pair, and `/explain` for one-link removal sensitivity.
+Call `/discover` for a single origin and `/recover` to check its rankings against the archive.
+Use integer IDs from the
 `airports` list in `/pairs`. Its separate `pairs` list defines the held-out benchmark.
 Other predictions are exploratory and may involve training examples.
+
+Discovery excludes the origin, its visible neighbors and all labeled training
+pairs, including validation. The response ranks up to 20 candidates per model.
+Recovery returns historical matches in rank order. An absent record can reflect
+incomplete coverage. Both operations concern the original snapshot.
+
+Explanation reports the original score minus the score after hiding one visible
+edge and rebuilding the neighborhood. Positive values mean that hiding the edge
+decreased the score. These diagnostics reuse the same two models as comparison.
 
 ## Data attribution
 

@@ -1,5 +1,7 @@
 # Route Atlas models
 
+Chapters 5–12 of the [learner’s guide](LEARNERS_GUIDE.md) work through masking, node labels, walk probabilities, tensor shapes, losses and checkpoint selection. Chapters 26 and 27 provide runnable examples using both saved models.
+
 Route Atlas fits compact CPU versions of SEAL and WalkPool. Both classify an undirected candidate pair using a one-hop subgraph of the same historical reference network. Their outputs are scores from a balanced fitting sample. They do not estimate current service or the prevalence of historical listings among all airport pairs.
 
 ## Interactive predictions
@@ -8,7 +10,7 @@ The trained models accept any two distinct airport IDs from the worldwide catalo
 
 ## Shared graph input
 
-The extractor sorts the two airport IDs, places them first and takes at most 22 of their neighbors by default. It retains shared neighbors first and alternates between the remaining neighbors of each endpoint. A fixed permutation of the airport IDs orders each group. The induced adjacency always omits the candidate edge in both directions. Node inputs include the natural logarithm of one plus the visible degree and of one plus the induced degree, both with the candidate removed. Airport IDs, coordinates and names are absent from the model inputs. Coordinates only define an evaluation cohort.
+The extractor sorts the two airport IDs, places them first and takes at most 22 of their neighbors by default. It retains shared neighbors first and alternates between the remaining neighbors of each endpoint. A fixed permutation of the airport IDs orders each group. The induced adjacency always omits the candidate edge in both directions. Node inputs include the natural logarithm of one plus the visible degree and of one plus the induced degree, both with the candidate removed. Both production models omit airport IDs, coordinates and names from their inputs. A separate [offline input experiment](evaluation.md) retrains these architectures with coordinates and elevation. See [the paper review](paper-scope.md) for the scope of discovery and sensitivity analysis.
 
 The two roots have DRNL label 1. For each other node, compute shortest paths from each root while excluding the opposite root. A node unreachable from either root has label 0. For two finite distances, apply the formula from SEAL §4.1 and place labels of 16 or higher in the last category. Padded positions have their own mask. [SEAL paper](https://proceedings.neurips.cc/paper_files/paper/2018/file/53f0d7c537d99b3824f0f99d62ea2428-Paper.pdf)
 

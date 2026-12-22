@@ -11,7 +11,9 @@ from reportlab.lib.utils import simpleSplit
 root = Path('artifacts/world')
 m=json.loads((root/'metrics.json').read_text())
 u=json.loads(Path('artifacts/usair-summary.json').read_text())
+e=json.loads(Path('artifacts/evaluation.json').read_text())
 assert m['run_id']=='28beba1ffd1eaeea' and u['split_count']==10, 'Update the analysis for this run'
+assert e['source_run_id']==m['run_id'] and e['split_digest']==m['data_digest']
 for name,file in [('R','Arial'),('B','Arial Bold'),('G','Georgia'),('H','Georgia Bold')]:
     fonts.registerFont(TTFont(name,'/System/Library/Fonts/Supplemental/'+file+'.ttf'))
 W,H=A4
@@ -46,7 +48,7 @@ def head(n,section,title,subtitle):
     c.bookmarkPage(str(n))
     c.addOutlineEntry(title,str(n))
     tx(L,41,'ROUTE ATLAS     /     '+section.upper(),9,'B',teal)
-    tx(W-L,41,'0'+str(n)+'   /   08',9,'B',muted,True)
+    tx(W-L,41,f'{n:02d}   /   10',9,'B',muted,True)
     rect(L,54,T,.8,line)
     tx(L,100,title,25,'H')
     para(128,subtitle,12.2,font='G',col=muted)
@@ -90,6 +92,7 @@ def caption(y,s):
 
 rect(0,0,W,H,'#000000')
 tx(L,51,'MACHINE LEARNING    /    GRAPH LINK PREDICTION',9,'B',mint)
+tx(W-L,51,'01   /   10',9,'B','#B2C0CF',True)
 tx(L,118,'Route Atlas',47,'H',white)
 tx(L,156,'Finding missing links in an airport network',20,'G',white)
 photo('desktop',0,178,W)
@@ -187,11 +190,78 @@ y=table(y+8,['Test subset','SEAL','WalkPool'],[
 ('False listings among 117','50  /  117','38  /  117'),
 ('At least one isolated airport','0.7306 ROC-AUC','0.8228 ROC-AUC'),
 ('Listings found among 321','20  /  321','119  /  321')],[210,148,T-358],27)
-y=block(y+30,'Harder negatives change the picture','Of 2,126 pairs within 1,500 km whose endpoints both have visible neighbors, 2,009 were listed. The remaining 117 unlisted pairs expose frequent false positives. Many of the uniformly sampled worldwide negatives are easier to distinguish. A useful follow-up would match negatives by distance and airport degree before training a new model.')
+y=block(y+30,'Nearby unlisted pairs expose false positives','Of 2,126 pairs within 1,500 km whose endpoints both have visible neighbors, 2,009 were listed. The remaining 117 unlisted pairs expose frequent false positives. The next page tests the same trained models against a balanced subset matched on distance and endpoint degree.')
 check(para(y+2,'Among 1,276 pairs with at least one isolated endpoint, local walks and structural labels have little evidence to use. Even WalkPool missed 202 of 321 positives. These cases make a strong argument for showing uncertainty when coverage is sparse.',11.4,font='G',col=teal))
 
-head(8,'Conclusion and references','Choosing a model for this task','For ranking missing links in these two networks, WalkPool is the stronger choice. For the lowest measured CPU latency per prediction, SEAL has the advantage.')
-y=block(184,'What the demonstration establishes','The Three.js globe sends any two airports to a local Gradio API. The models score the masked pair before a separate reveal checks 19,026 historical listings. Exploratory pairs may include training examples. Only held-out pairs count toward the benchmark. Airport metadata and imagery [7, 9] support inspection only. Public hosting remains untested.')
+head(8,'Results   /   Supplementary evaluation','From detection to retrieval','The worldwide extensions compare heuristic baselines, test matched pairs and rank eligible destinations for sampled origins.')
+hard=e['hard_negatives']
+ranking=e['ranking']
+repeat=e['repeated_training']
+attributes=e['airport_attributes']
+
+def paired(label, models, metric):
+    return (label, *(f'{models[name][metric]:.4f}' for name in names))
+
+seed_values=[repeat['models'][name]['roc_auc'] for name in names]
+y=table(176,['Worldwide evaluation','SEAL','WalkPool'],[
+    ('Three-seed mean ROC-AUC ± SD', *(f"{v['mean']:.4f} ± {v['std']:.4f}" for v in seed_values)),
+    paired('Balanced-test Brier score',e['calibration'],'brier'),
+    paired('Matched ROC-AUC',hard['models'],'roc_auc'),
+    paired('Matched ROC-AUC with attributes',{name: attributes[name]['matched'] for name in names},'roc_auc'),
+    paired('Destination mean reciprocal rank',ranking['models'],'mrr'),
+    paired('Destination precision@10',ranking['models'],'precision_at_10'),
+    paired('Destination recall@10',ranking['models'],'recall_at_10'),
+    paired('Destination recall@20',ranking['models'],'recall_at_20'),
+],[245,130,T-375],25)
+
+y=block(y+27,'Matched pairs and all-destination ranking',
+        f"Each of the {hard['pairs']:,} matched held-out pairs shares a reference neighbor. Listed and "
+        f"unlisted counts are equal within distance and endpoint-degree bands. Missing archive entries "
+        f"remain uncertain. For {ranking['origin_count']} sampled origins with held-out listings, both "
+        f"models scored {sum(ranking['candidates_per_origin']):,} ordered candidates after excluding "
+        f"reference and training pairs. Recall@20 is averaged by origin.")
+heuristic=max(e['heuristics'].values(),key=lambda values: values['roc_auc'])
+ablations=e['walkpool_ablations']
+y=block(y+14,'Published precedents on the worldwide split',
+        f"Among the five structural baselines drawn from SEAL [1], resource allocation led at "
+        f"{heuristic['roc_auc']:.4f} ROC-AUC. A logistic ensemble of these five heuristics scored "
+        f"{e['heuristic_ensemble']['matched']['roc_auc']:.4f} on matched pairs, between the two models. "
+        f"Following WalkPool’s feature-group analysis [2], "
+        f"retraining without node, link or graph walk features gave "
+        f"{ablations['without_node']['roc_auc']:.4f}, {ablations['without_link']['roc_auc']:.4f} "
+        f"and {ablations['without_graph']['roc_auc']:.4f} ROC-AUC, respectively.")
+y=block(y+14,'Same models with measured airport attributes',
+        f"Adding archive coordinates and elevation to both models gave full-test ROC-AUC of "
+        f"{attributes['seal']['roc_auc']:.4f} for SEAL and "
+        f"{attributes['walkpool']['roc_auc']:.4f} for WalkPool. The matched comparison uses the same "
+        f"pairs as the original checkpoints. These single-seed variants measure retrospective link "
+        f"recovery using the supplied catalog.")
+check(caption(y+5,'Seeds vary initialization and validation selection within one graph split. The Brier score measures error on the balanced test sample. The evaluation JSON includes calibration bins with mean score, observed listed fraction and sample count.'))
+
+head(9,'Local workflow and study limits','From a ranked list to evidence','Discover scores candidate destinations for one origin. Explain shows how both models respond to changes in the graph around a selected pair.')
+photo('discovery',L,176,T/2-7)
+photo('explain',L+T/2+7,176,T/2-7)
+y=caption(348,'Captured views of destination ranking and pair explanation. Globe imagery from NASA [8].')
+y=block(y+11,'Rank, reveal and inspect',
+        'Discover scores all eligible airports with both saved checkpoints and returns up to 20 per model. '
+        'Candidates exclude the origin, reference neighbors and fitting-pool pairs including validation. '
+        'Ties use ascending airport IDs. Reveal checks the archive separately. WalkPool found 5 of Karachi’s '
+        '12 hidden listings in its top 10. Its mean precision@10 across the 48 sampled origins was 12.7%.')
+y=para(y+2,'Explain removes each visible undirected edge in the bounded masked subgraph in turn and rebuilds the model input. '
+        'The reported delta is the original score minus the score after removal. A positive delta means the edge '
+        'supported the score in this test. The result measures local sensitivity to one graph edit.')
+y=block(y+10,'U.S. label holdout',
+        'Removing all U.S.-incident fitting labels left 5,614 rows for fitting and validation. On the same 2,067 '
+        'U.S.-incident test pairs, including 799 listings, ROC-AUC moved from 0.9710 to 0.9759 for SEAL and '
+        '0.9864 to 0.9860 for WalkPool. The frozen graph retained 2,374 U.S.-incident reference edges. '
+        'This transductive experiment tests reduced label coverage with U.S. structure still visible.')
+check(block(y+10,'Uncertainty and interpretation',
+        'Paired within-class row resampling gave 95% ROC-AUC intervals of 0.9638–0.9706 and 0.9786–0.9835 '
+        'for SEAL and WalkPool. Shared airports can make these intervals too narrow. The test is balanced and '
+        'historical. Its calibration diagnostics concern archive labels under that sampling design.'))
+
+head(10,'Conclusion and references','Choosing a model for this task','For ranking missing links in these two networks, WalkPool is the stronger choice. For the lowest measured CPU latency per prediction, SEAL has the advantage.')
+y=block(184,'What the demonstration establishes','The locally staged Gradio API exposes six calls. /pairs loads the catalog and benchmark, /compare scores a pair, and /reveal checks the historical listing. /discover returns rankings, /recover checks ranked candidates, and /explain measures edge sensitivity. The Three.js client was verified locally. The model repositories, Space and website await publication.')
 y=para(y+1,'The most important limitation is the definition of a negative. Absence from an incomplete historical record cannot prove that a route never operated. The experiment measures recovery of that record.',11.5,font='G',col=teal)
 sub(y+18,'References and source material')
 y+=42

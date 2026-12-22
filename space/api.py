@@ -9,8 +9,11 @@ app.add_middleware(GZipMiddleware,minimum_size=2048)
 service, reveal = load_service()
 
 
-class Pair(BaseModel):
+class Origin(BaseModel):
     a: StrictInt
+
+
+class Pair(Origin):
     b: StrictInt
 
 
@@ -31,5 +34,29 @@ def compare(pair: Pair):
 def record(pair: Pair):
     try:
         return reveal(pair.a,pair.b)
+    except ValueError as error:
+        raise HTTPException(422,str(error)) from error
+
+
+@app.post("/api/discover")
+def discover(origin: Origin):
+    try:
+        return service.discover(origin.a)
+    except ValueError as error:
+        raise HTTPException(422,str(error)) from error
+
+
+@app.post("/api/recover")
+def recover(origin: Origin):
+    try:
+        return service.recover(origin.a)
+    except ValueError as error:
+        raise HTTPException(422,str(error)) from error
+
+
+@app.post("/api/explain")
+def explain(pair: Pair):
+    try:
+        return service.explain(pair.a,pair.b)
     except ValueError as error:
         raise HTTPException(422,str(error)) from error

@@ -13,6 +13,7 @@ __pycache__/
 !/artifacts/frontend/
 !/artifacts/release/
 !/artifacts/world/
+!/artifacts/evaluation.json
 !/artifacts/usair*/
 !/artifacts/usair-summary.json
 *.log

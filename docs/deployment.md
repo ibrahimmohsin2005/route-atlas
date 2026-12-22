@@ -1,5 +1,11 @@
 # Deploy Route Atlas to Hugging Face
 
+**Release status, 22 December 2026.** The local bundles are ready for testing. Public deployment is deferred. For a local session, run `npm run dev` without a Hub token. See [chapter 23 of the guide](LEARNERS_GUIDE.md#follow-a-request-through-the-app) for the six requests the frontend needs.
+
+**Check hosting eligibility first.** A Static Space can host the compiled globe for free. Model repositories store files. A running Python service is still required to build graphs and calculate predictions. Hugging Face lists CPU Basic at zero hourly cost but requires a paid plan to create a regular Gradio or Docker Space. A 402 at repository creation can therefore occur with a valid token. See the [Spaces overview](https://huggingface.co/docs/hub/spaces-overview).
+
+The [ZeroGPU exception](https://huggingface.co/docs/hub/spaces-zerogpu) allows up to two ZeroGPU Gradio Spaces for eligible free personal accounts with verified email and an account older than 30 days. That path needs separate adaptation and testing. The instructions below target the staged CPU service.
+
 Keep the private GitHub repository and classroom ZIP private. Both contain course materials and student IDs. Publish only the four directories below. The public API Space includes the derived airport graph and historical lookup. Review [redistribution terms](#review-redistribution-terms) before public upload. Keep tokens out of the frontend.
 
 ## 1. Sign in and build locally
@@ -36,21 +42,28 @@ hf repos create "$HF_USER/route-atlas-api" --repo-type space --sdk gradio --publ
 hf upload "$HF_USER/route-atlas-api" artifacts/release/space . --repo-type space
 ```
 
-Wait for Running on the Space page. Check build logs if it fails. Test all three calls.
+Wait for Running on the Space page. Check build logs if it fails. Test all six calls against the bundled worldwide run. To check the local app instead, replace `"$HF_USER"` on the first line with `http://127.0.0.1:8000/space`.
 
 ```sh
 python - "$HF_USER" <<'PY'
 import sys
 from gradio_client import Client
-client = Client(sys.argv[1] + "/route-atlas-api")
+target = sys.argv[1]
+client = Client(target if target.startswith("http") else target + "/route-atlas-api")
 catalog = client.predict(api_name="/pairs")
 ids = {a["code"]: a["id"] for a in catalog["airports"]}
-pair = (ids["JFK"], ids["LHR"])
+pair = (ids["KHI"], ids["MCT"])
 scores = client.predict(*pair, api_name="/compare")
+explanation = client.predict(*pair, api_name="/explain")
 record = client.predict(*pair, api_name="/reveal")
-assert scores["run_id"] == catalog["run_id"] == record["run_id"]
+ranking = client.predict(pair[0], api_name="/discover")
+recovery = client.predict(pair[0], api_name="/recover")
+for result in (scores, explanation, record, ranking, recovery):
+    assert result["run_id"] == catalog["run_id"]
 assert set(scores["models"]) == {"seal", "walkpool"}
-assert record["listed"] is True
+assert record["listed"] is True and explanation["edges"]
+assert ranking["candidates"] == 3256 and recovery["hidden"] == 12
+assert sum(recovery["models"]["walkpool"]["listed"][:10]) == 5
 print(scores["models"], record["carriers"])
 PY
 ```
@@ -77,11 +90,16 @@ python -m src.train --dataset world
 python -m src.export
 ```
 
-Build the release directories locally. The output path must be new.
+The packaged tree already contains `artifacts/release`. Build a fresh copy for verification in a new directory.
 
 ```sh
-python -m tools.stage_release --output-dir artifacts/release
+mkdir -p .cache
+stage=$(mktemp -d .cache/staging.XXXXXX)
+python -m tools.stage_release --output-dir "$stage/release"
+diff -qr artifacts/release "$stage/release"
 ```
+
+An unchanged run should produce no differences. Both the launcher and `tools.serve` read `artifacts/release/space`. When intentionally switching runs, validate the new bundle, retain the old release as a backup and move the verified tree into `artifacts/release`. Regenerate the supplementary results, rebuild the frontend with `npm run build` and restart the service. The upload commands also use the canonical paths below.
 
 | Directory | Contents |
 | --- | --- |

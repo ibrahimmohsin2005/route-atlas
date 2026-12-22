@@ -2,7 +2,11 @@
 
 **Ibrahim Mohsin · 24108162**  /  **Talha Zubair · 24108188**
 
-Can a network of known routes reveal a missing connection? Choose **Predict** and click any two airports on Earth. SEAL and WalkPool score the pair automatically. Reveal the historical listing to check both verdicts. Select an airport pin for an overhead satellite view and runway details.
+Can a network of known routes reveal a missing connection? Choose **Predict** and click two airports to compare SEAL and WalkPool. **Discover** ranks destinations from one airport. **Explain** measures how the scores change when a nearby link is hidden. Reveal the historical records to check the predictions.
+
+**Learn the project** · [33-page PDF](course/Route_Atlas_Learners_Guide.pdf) · [Offline HTML to download](course/Route_Atlas_Learners_Guide.html) · [Read on GitHub](docs/LEARNERS_GUIDE.md) · [Run the notebook](notebooks/Route_Atlas.ipynb)
+
+Start with Karachi–Muscat in chapter 1. Draw the four-airport example in chapter 6 and use it to work through SEAL and WalkPool in chapters 7–10. Chapters 11–22 cover training and evaluation. Chapters 23–28 trace the app and include two Python labs. Chapters 29–31 include presentation practice, exercises, answers and references.
 
 ![Route Atlas showing measured predictions over the North Atlantic](docs/screens/route-desktop.png)
 
@@ -33,11 +37,18 @@ The prebuilt version also works with just the Python environment. Run `.venv/bin
 
 Tested on Apple M5 with native ARM64 Python 3.11.15, PyTorch 2.16.0 and Chrome. In the restricted macOS agent sandbox, CPU capability queries returned permission errors during PyTorch initialization and Chrome could not register with macOS. The same builds ran in ordinary user processes. Use a regular Terminal session for any command that imports torch or launches Chrome.
 
+## Discover and explain
+
+- Choose **Discover** and click one airport or search for KHI. The globe draws the strongest missing connections. Switch between SEAL and WalkPool and move the slider to 5, 10 or 20.
+- Select **Reveal records** to compare those rankings with the historical archive. For Karachi, WalkPool recovered 5 of 12 hidden listings among its top 10 from 3,256 candidates. Across 48 sampled origins, WalkPool averaged 12.7% precision and 40.1% recall at 10. The single-airport example is unusually strong.
+- Select a destination row for a two-model comparison. **Explain** tests each neighboring link by removing it, rebuilding the local graph and scoring again. Hover or focus a row to highlight the link. A positive difference means hiding it lowered the score.
+- Open **Benchmarks** for rankings, matched pairs, calibration, repeatability, structural baselines and ablations. [What the papers support](docs/paper-scope.md) distinguishes the published methods from the worldwide experiments. [Evaluation protocol](docs/evaluation.md) · [Results JSON](artifacts/evaluation.json) · [Discovery screenshot](docs/screens/route-discovery.png) · [Sensitivity screenshot](docs/screens/route-explain.png)
+
 ## Predict and explore
 
 - Choose **Predict** and pick two different airports on the globe. You can also search for either endpoint by city, airport name or code. The second pick runs both models. Try JFK and LHR, then **Reveal record**. Press Escape to cancel selection and restore the previous route.
 - Start with **Predict from** in an airport’s aerial view or select **Predict this route** after measuring a distance.
-- All 3,283 catalog airports are available, giving 5,387,403 unordered pairs. **Held-out test** marks the original evaluation set. **Exploratory** marks all other pairs, including possible training examples. The app masks the chosen link in both directions before extracting model inputs. Only the 7,610 held-out pairs count toward the reported results.
+- All 3,283 catalog airports are available, giving 5,387,403 unordered pairs. **Held-out test** marks the original evaluation set. **Exploratory** marks all other pairs, including possible training examples. The app masks the chosen link in both directions before extracting model inputs. The original classification benchmark uses the 7,610 held-out pairs. Discovery has a separate retrieval evaluation.
 
 - Move across the globe to light up nearby airports. Click the highlighted dot or tap an airport location to inspect it. Dragging rotates Earth. Zoom in to separate nearby airports.
 - Choose **Measure** and select two airports on the globe, or search the A and B fields by code or name. You can also start from **Measure from** in an airport’s detail view. The ruler covers all 3,283 airports. Select km, mi or nmi to switch units, use the reset arrow to clear, and choose **Done** to return to your comparison.
@@ -57,6 +68,9 @@ Worldwide run `28beba1ffd1eaeea` uses a frozen network of 11,416 links across 3,
 | Metric | SEAL | WalkPool |
 | --- | ---: | ---: |
 | Worldwide ROC-AUC | 0.9674 | 0.9813 |
+| ROC-AUC among 216 matched pairs | 0.6583 | 0.8221 |
+| Mean precision@10 across 48 origins | 12.50% | 12.71% |
+| Mean recall@10 across 48 origins | 30.71% | 40.14% |
 | F1 | 0.9120 | 0.9277 |
 | Accuracy | 91.52% | 93.01% |
 | Median forward pass | 0.074 ms | 0.128 ms |
@@ -68,12 +82,13 @@ The timing study used 100 warm single-pair CPU requests after ten warmups. Both 
 
 ## Reproduce and develop
 
-The [training and evaluation notebook](notebooks/Route_Atlas.ipynb) needs a Python 3.11 Jupyter kernel with the project dependencies. Install ipykernel separately if needed. Its default refit writes to a separate cache. Set `REFIT = False` for analysis with the packaged weights. Alternatively, use the CLI below in a fresh working copy. These commands replace working experiment files and leave the existing staged bundle untouched.
+The [training and evaluation notebook](notebooks/Route_Atlas.ipynb) needs a Python 3.11 Jupyter kernel with the project dependencies. Install ipykernel separately if needed. It opens the packaged results by default. Enable `REBUILD_DATA`, `REFIT` and `RERUN_EVALUATION` to repeat the experiments in a separate cache. Alternatively, use the CLI below in a fresh working copy. These commands replace working experiment files and leave the existing staged bundle untouched.
 
 ```sh
 python -m src.prepare --download
 python -m src.train --dataset all
 python -m src.export
+python -m src.evaluate
 python -m pytest -q
 ```
 
@@ -93,15 +108,19 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-The development URL is [localhost port 5173](http://127.0.0.1:5173). Vite proxies /api to FastAPI. From web/, `npm run build:local` compiles the same-origin Gradio bundle used by tools.serve. The standard `npm run build` uses /api by default. Set `VITE_SPACE_ID` to a Gradio URL or a Hub Space ID at build time for a standalone Gradio frontend. Keep tokens out of Vite variables. The three named Gradio operations are /pairs, /compare and /reveal. Pair calls take any two distinct integer IDs from the airports list. The pairs list is the fixed benchmark. FastAPI accepts the same IDs as JSON fields a and b.
+The development URL is [localhost port 5173](http://127.0.0.1:5173). Vite proxies /api to FastAPI. From web/, `npm run build:local` compiles the same-origin Gradio bundle used by tools.serve. The standard `npm run build` uses /api by default. Set `VITE_SPACE_ID` to a Gradio URL or a Hub Space ID at build time for a standalone Gradio frontend. Keep tokens out of Vite variables. Gradio exposes /pairs, /compare, /reveal, /discover, /recover and /explain. Discovery and recovery take a single origin ID (field a in FastAPI). Pair calls take any two distinct integer IDs from the airports list. The pairs list is the fixed benchmark. FastAPI accepts the same IDs as JSON fields a and b.
 
-From the root, use `node --test web/tests/geometry.mjs web/tests/distance.mjs` for geometry and units. With the local package running, use `node web/tests/offline.mjs` to block external browser requests and verify offline inference and airport inspection. Use `node web/tests/predict.mjs` to test click and touch prediction, keyboard search, historical reveal, airport shortcuts and benchmark labels. Use `node web/tests/explore.mjs` to test airport discovery, inspection, search, distance conversions, drag suppression and touch emulation. With Chrome installed and the development servers running, run `node web/tests/recovery.mjs`. For the single-port package, run `APP_URL=http://127.0.0.1:8000 node web/tests/browser.mjs`. Screenshots go to the OS temporary directory unless SCREEN_DIR is set. Use `node web/tests/space.mjs` for reselection and reveal on the Gradio form. To rebuild the private ZIP from a complete working folder, run `python -m tools.package`.
+From the root, use `npm test` for geometry, networks and units. Run `node web/tests/network.mjs` against the running app to verify discovery, reveal, explanations and the supplementary benchmark. With the local package running, use `node web/tests/offline.mjs` to block external browser requests and verify offline inference and airport inspection. Use `node web/tests/predict.mjs` to test click and touch prediction, keyboard search, historical reveal, airport shortcuts and benchmark labels. Use `node web/tests/explore.mjs` to test airport discovery, inspection, search, distance conversions, drag suppression and touch emulation. With Chrome installed and the development servers running, run `node web/tests/recovery.mjs`. For the single-port package, run `APP_URL=http://127.0.0.1:8000 node web/tests/browser.mjs`. Screenshots go to the OS temporary directory unless SCREEN_DIR is set. Use `node web/tests/space.mjs` for reselection and reveal on the Gradio form. To rebuild the private ZIP from a complete working folder, run `python -m tools.package`.
 
 ## Course materials
 
-[Report](course/Route_Atlas_Report.pdf) · [Slides](course/Route_Atlas_Slides.pptx) · [Speaker guide](course/Presenter_Notes.md) · [Captioned recording](course/Route_Atlas_Demo.mp4) · [Implementation plan](IMPLEMENTATION_PLAN.md)
+[10-page report](course/Route_Atlas_Report.pdf) · [14 slides](course/Route_Atlas_Slides.pptx) · [Speaker guide](course/Presenter_Notes.md) · [2 min 40 s captioned recording](course/Route_Atlas_Demo.mp4) · [Implementation plan](IMPLEMENTATION_PLAN.md) · [Plan PDF](Route_Atlas_Plan.pdf) · [Paper proposal](Route_Atlas_Paper_Proposal.pdf)
 
-The editable report and presentation generators are tools/report.py and tools/slides.py. They use macOS fonts, ReportLab 5.1.3, python-pptx 1.0.2 and Pillow. For a fresh recording, install Playwright’s video binary with `npx playwright install ffmpeg` inside web/, put FFmpeg on PATH, then run `APP_URL=http://127.0.0.1:8000 node web/tests/demo.mjs` from the root. These generators replace files inside course/. The video illustrates globe prediction, measurement and a held-out disagreement. The live presentation can use any distinct pair.
+The recording shows prediction, measurement, disagreement, discovery, sensitivity and the wider ranking results. Slides 1–11 form the ten-minute talk. Slides 12–14 provide references and extra results for questions.
+
+Edit the [guide source](docs/LEARNERS_GUIDE.md) and run `python -m tools.learners` followed by `node web/print-guide.mjs` to regenerate the figures, standalone HTML and PDF. Printing uses Playwright with installed Chrome and checks the fit of every chapter. The HTML includes all images. Its links to project files require access to the private repository.
+
+The report, slide and planning generators are `tools/report.py`, `tools/slides.py` and `tools/planning_docs.py`. They use macOS fonts, ReportLab 5.1.3, python-pptx 1.0.2 and Pillow. For a fresh recording, install Playwright’s video binary with `npx playwright install ffmpeg` inside web/, put FFmpeg on PATH, then run `APP_URL=http://127.0.0.1:8000 node web/tests/demo.mjs` from the root with the app running. These generators replace their corresponding output files.
 
 **Private GitHub repository.** The [SEAL model](artifacts/release/seal), [WalkPool model](artifacts/release/walkpool) and [Gradio Space](artifacts/release/space) are staged directories. No public URL is claimed. Instructor approval remains unconfirmed. The private course archive includes student IDs, raw inputs and derived records. Keep it private and review attribution and redistribution requirements before any public release.
 

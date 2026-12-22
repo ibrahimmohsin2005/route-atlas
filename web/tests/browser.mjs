@@ -44,7 +44,7 @@ try {
   await page.locator('.airport-empty').waitFor()
   await page.keyboard.press('Escape')
   await page.getByRole('button',{name:'Benchmarks'}).first().click()
-  await page.locator('.metrics-table').waitFor()
+  await page.locator('.metrics-wrap .metrics-table').waitFor()
   await snap('benchmark')
   await page.getByRole('button',{name:/Open a disagreement/}).click()
   await page.locator('.benchmark-selection').waitFor()

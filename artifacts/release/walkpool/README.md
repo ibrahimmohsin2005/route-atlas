@@ -15,6 +15,19 @@ airports. Both endpoints and up to 22 adjacent airports
 form the shared model input. The graph excludes the candidate edge before features are
 computed. The score threshold is 0.50.
 
+## Training and prediction
+
+This is a compact implementation trained from scratch on an undirected OpenFlights
+network. The worldwide protocol partitions historical links into a fixed reference
+graph, training listings and test listings. The labeled partitions also contain
+sampled unlisted pairs. Validation ROC-AUC selects the checkpoint during AdamW
+training. The objective is mean squared error on sigmoid scores.
+
+Live features describe graph structure. Coordinates, passenger demand, runway data
+and airline names do not enter this checkpoint. Ranking eligible destinations reuses
+these same scores. Removing one local edge and rescoring measures sensitivity to that
+change, which cannot establish an airline’s reasons for operating a route.
+
 ## Held-out evaluation
 
 Run `28beba1ffd1eaeea` contains 7,610 held-out pairs,

@@ -86,6 +86,24 @@ def create_demo(artifact_dir="artifacts/world", *, manifest_path=None):
         except ValueError as error:
             raise gr.Error(str(error)) from error
 
+    def discover_origin(first: int):
+        try:
+            return service.discover(first)
+        except ValueError as error:
+            raise gr.Error(str(error)) from error
+
+    def recover_origin(first: int):
+        try:
+            return service.recover(first)
+        except ValueError as error:
+            raise gr.Error(str(error)) from error
+
+    def explain_pair(first: int, second: int):
+        try:
+            return service.explain(first, second)
+        except ValueError as error:
+            raise gr.Error(str(error)) from error
+
     def compare_from_ui(first, second):
         result = compare_pair(first, second)
         summaries = [_model_summary(name, result["models"][name]) for name in MODEL_LABELS]
@@ -176,6 +194,18 @@ def create_demo(artifact_dir="artifacts/world", *, manifest_path=None):
         gr.Button("API reveal", visible=False).click(
             reveal_pair, [first_id, second_id], json_response, api_name="reveal", preprocess=False,
             api_description="Check whether the pair appears in the historical route listing.",
+        )
+        gr.Button("API discovery", visible=False).click(
+            discover_origin, first_id, json_response, api_name="discover", preprocess=False,
+            api_description="Rank up to twenty destinations per model for a catalog airport.",
+        )
+        gr.Button("API recovery", visible=False).click(
+            recover_origin, first_id, json_response, api_name="recover", preprocess=False,
+            api_description="Reveal historical listings for the ranked destinations.",
+        )
+        gr.Button("API explanation", visible=False).click(
+            explain_pair, [first_id, second_id], json_response, api_name="explain", preprocess=False,
+            api_description="Return the bounded model input and scores' edge-removal sensitivity.",
         )
     return demo
 

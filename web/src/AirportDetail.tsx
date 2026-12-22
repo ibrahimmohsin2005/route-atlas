@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {ArrowLeft, Minus, Plus, RotateCw, Ruler, Route} from 'lucide-react'
+import {ArrowLeft, Minus, Plus, RotateCw, Radar, Ruler, Route} from 'lucide-react'
 import type {Airport} from './types'
 import AirportGlobe, {formatCoordinate} from './AirportGlobe'
 import './airport.css'
@@ -84,7 +84,7 @@ function Satellite({airport, zoom, onZoom}: {airport:Airport; zoom:number; onZoo
   </div>
 }
 
-export default function AirportDetail({airport, onClose, onMeasure, onPredict}: {airport:Airport; onClose:()=>void; onMeasure:()=>void; onPredict:()=>void}) {
+export default function AirportDetail({airport, onClose, onMeasure, onPredict, onDiscover}: {onDiscover:()=>void; airport:Airport; onClose:()=>void; onMeasure:()=>void; onPredict:()=>void}) {
   const modal = useRef<HTMLDialogElement>(null)
   const [zoom,setZoom] = useState(13)
   useEffect(()=>{
@@ -103,6 +103,7 @@ export default function AirportDetail({airport, onClose, onMeasure, onPredict}: 
       <p>{[airport.city,airport.country].filter(Boolean).join(' · ')}</p>
       <div className="airport-actions">
         <button className="action-button" onClick={onPredict}><Route size={18}/> Predict from {airport.code}</button>
+        <button className="nav-text discover-toggle" onClick={onDiscover}><Radar size={18}/> Discover from {airport.code}</button>
         <button className="measure-toggle" onClick={onMeasure}><Ruler size={18}/> Measure from {airport.code}</button>
       </div>
       <dl>

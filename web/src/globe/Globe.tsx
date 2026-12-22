@@ -9,10 +9,13 @@ import { Atmosphere, Earth } from './Earth'
 import { airportVector, greatCircle, routeView, viewFacing } from './geography'
 import { buildOverlay, paintOverlay, RouteOverlay, type Overlay, type OverlayElements } from './RouteOverlay'
 import { catalogPoints, Discovery, findNearby, paintDiscovery, paintOverview, PICK_RADIUS, type Cursor } from './Discovery'
+import { NetworkOverlay, paintNetwork } from './NetworkOverlay'
+import { buildNetwork } from './networkGeometry'
 import './globe.css'
 
 type View = { rotation: Quaternion; zoom: number }
 type Flight = { from: View; to: View; start: number; duration: number }
+const EMPTY_OVERLAY: Overlay = { markers: [], arcs: [] }
 const X_AXIS = new Vector3(1, 0, 0)
 const Y_AXIS = new Vector3(0, 1, 0)
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)'
@@ -23,9 +26,10 @@ const stars = Array.from({ length: 188 }, (_, index) => ({
   opacity: 0.11 + (index * 2341 % 1009) / 3200,
 }))
 
-function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
+function GlobeScene({ props, overlay, elements, input, discovery, networkLayer, graph, onFail }: {
   props: GlobeProps; overlay: Overlay; elements: OverlayElements
-  input: RefObject<HTMLDivElement | null>; discovery: RefObject<HTMLDivElement | null>; onFail: () => void
+  input: RefObject<HTMLDivElement | null>; discovery: RefObject<HTMLDivElement | null>
+  networkLayer: RefObject<HTMLDivElement | null>; graph: ReturnType<typeof buildNetwork>; onFail: () => void
 }) {
   const { invalidate, gl } = useThree()
   const cursor = useRef<Cursor | null>(null)
@@ -34,9 +38,22 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
   selection.current = { props, catalog, overlay }
   const measuring = props.measurement !== null
   const predicting = props.prediction !== null
-  const overview = predicting || (measuring && props.measurement!.length < 2)
+  const networkMode = props.network?.mode
+  const networkOrigin = props.network?.origin
+  const networkDestination = props.network?.destination
+  const discovering = networkMode === 'discover'
+  const overview = networkMode ? discovering && !networkOrigin : predicting || (measuring && props.measurement!.length < 2)
   const group = useRef<Group>(null)
   const home = useMemo(() => routeView(props.origin, props.destination), [props.origin, props.destination])
+  const networkHome = useMemo(() => {
+    if (networkMode === 'discover') return networkOrigin ? viewFacing(airportVector(networkOrigin)) : home
+    if (networkMode === 'explain') {
+      const from = airportVector(networkOrigin ?? props.origin)
+      const to = airportVector(networkDestination ?? props.destination)
+      return viewFacing(greatCircle(from, to).point(0.5))
+    }
+    return null
+  }, [networkMode, networkOrigin, networkDestination, home, props.origin, props.destination])
   const measureHome = useMemo(() => {
     const [a,b] = props.measurement ?? []
     if (!a) return null
@@ -44,6 +61,8 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
     return viewFacing(greatCircle(airportVector(a),airportVector(b)).point(0.5))
   }, [props.measurement])
   const view = useRef<View>({ rotation: home.clone(), zoom: 1 })
+  const beforeNetwork = useRef<{ view: View; home: Quaternion } | null>(null)
+  const networkStart = useRef(0)
   const beforePrediction = useRef<{ view: View; commit: number | undefined; home: Quaternion } | null>(null)
   const motion = useRef<{ flight: Flight | null; beforeInspect: View | null; beforeMeasure: View | null; measuredRoute: Quaternion | null; comparisonStart: number }>({
     flight: null, beforeInspect: null, beforeMeasure: null, measuredRoute: null, comparisonStart: 0,
@@ -63,17 +82,17 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
   }, [gl, invalidate, onFail])
 
   useEffect(() => {
-    if (predicting || beforePrediction.current || view.current.rotation.angleTo(home) < 1e-6) return
+    if (networkMode || beforeNetwork.current || predicting || beforePrediction.current || view.current.rotation.angleTo(home) < 1e-6) return
     motion.current.flight = {
       from: { rotation: view.current.rotation.clone(), zoom: view.current.zoom },
       to: { rotation: home, zoom: view.current.zoom },
       start: performance.now(), duration: 750,
     }
     invalidate()
-  }, [home, predicting, invalidate])
+  }, [home, predicting, networkMode, invalidate])
 
   useEffect(() => {
-    if (measuring || predicting) return
+    if (networkMode || beforeNetwork.current || measuring || predicting) return
     const previous = motion.current.beforeInspect
     if (!props.inspect && !previous) return
     const from = { rotation: view.current.rotation.clone(), zoom: view.current.zoom }
@@ -84,11 +103,12 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
     if (!props.inspect) motion.current.beforeInspect = null
     motion.current.flight = { from, to, start: performance.now(), duration: props.inspect ? 1050 : 750 }
     invalidate()
-  }, [props.inspect, measuring, predicting, invalidate])
+  }, [props.inspect, measuring, predicting, networkMode, invalidate])
 
   useEffect(() => {
     const state = motion.current
     const from = { rotation: view.current.rotation.clone(), zoom: view.current.zoom }
+    if (networkMode || beforeNetwork.current) return
     const measurement = props.measurement
     if (measurement === null) {
       if (!state.beforeMeasure || predicting) return
@@ -114,9 +134,10 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
       }
     }
     invalidate()
-  }, [props.measurement, measureHome, home, predicting, invalidate])
+  }, [props.measurement, measureHome, home, predicting, networkMode, invalidate])
 
   useEffect(() => {
+    if (networkMode || beforeNetwork.current) return
     const previous = beforePrediction.current
     if (predicting && previous) return
     const from = { rotation: view.current.rotation.clone(), zoom: view.current.zoom }
@@ -137,7 +158,48 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
       state.flight = { from, to, start: performance.now(), duration: 750 }
     }
     invalidate()
-  }, [predicting, measuring, props.inspect, props.predictionCommit, home, invalidate])
+  }, [predicting, measuring, props.inspect, props.predictionCommit, home, networkMode, invalidate])
+
+  useEffect(() => {
+    const state = motion.current
+    const from = { rotation: view.current.rotation.clone(), zoom: view.current.zoom }
+    if (networkHome) {
+      if (!beforeNetwork.current) {
+        const previous = beforePrediction.current
+        beforeNetwork.current = {
+          view: previous?.view ?? state.beforeMeasure ?? state.beforeInspect ?? state.flight?.to ?? from,
+          home: previous?.home ?? state.measuredRoute ?? home,
+        }
+        beforePrediction.current = null
+        state.beforeInspect = null
+        state.beforeMeasure = null
+        state.measuredRoute = null
+      }
+      state.flight = { from, to: { rotation: networkHome, zoom: 1 }, start: performance.now(), duration: 750 }
+    } else {
+      const previous = beforeNetwork.current
+      if (!previous) return
+      beforeNetwork.current = null
+      const restore = previous.home === home ? previous.view : { rotation: home, zoom: 1 }
+      if (measuring) {
+        state.beforeMeasure = restore
+        state.measuredRoute = home
+      }
+      if (predicting) beforePrediction.current = { view: restore, commit: props.predictionCommit, home }
+      if (props.inspect) state.beforeInspect = restore
+      const to = measuring && props.measurement?.length === 2 && measureHome
+        ? { rotation: measureHome, zoom: 1 }
+        : props.inspect ? { rotation: viewFacing(airportVector(props.inspect)), zoom: 6.2 } : restore
+      state.flight = { from, to, start: performance.now(), duration: 750 }
+    }
+    invalidate()
+  // Only a change to the view target should restart the camera flight.
+  }, [networkHome, invalidate])
+
+  useEffect(() => {
+    networkStart.current = performance.now()
+    invalidate()
+  }, [props.network?.animationKey, invalidate])
 
   const previousCommand = useRef(props.command?.id)
   useEffect(() => {
@@ -146,11 +208,11 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
     previousCommand.current = command.id
     const from = { rotation: view.current.rotation.clone(), zoom: view.current.zoom }
     const to = command.type === 'reset'
-      ? { rotation: measureHome ?? home, zoom: 1 }
+      ? { rotation: networkHome ?? measureHome ?? home, zoom: 1 }
       : { rotation: from.rotation, zoom: MathUtils.clamp(from.zoom * (command.type === 'in' ? 1.24 : 1 / 1.24), 0.72, 3.2) }
     motion.current.flight = { from, to, start: performance.now(), duration: 400 }
     invalidate()
-  }, [props.command, home, measureHome, invalidate])
+  }, [props.command, home, measureHome, networkHome, invalidate])
 
   useEffect(() => {
     motion.current.comparisonStart = performance.now()
@@ -234,12 +296,13 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
         const { props, catalog, overlay } = selection.current
         const current = view.current
         const rect = region!.getBoundingClientRect()
-        const nearest = props.discoveryEnabled
+        const nearest = props.discoveryEnabled && (!props.network || props.network.mode === 'discover')
           ? findNearby(catalog, overlay, cursor.current, current.rotation, current.zoom, rect.width, rect.height)[0]
           : undefined
         if (nearest && nearest.distance <= PICK_RADIUS) {
           leave()
-          if (props.prediction !== null) props.onPredict(nearest.airport)
+          if (props.network) props.network.onPick(nearest.airport)
+          else if (props.prediction !== null) props.onPredict(nearest.airport)
           else if (props.measurement !== null) props.onMeasure(nearest.airport)
           else props.onInspect(nearest.airport)
           return
@@ -267,7 +330,7 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
         case '+': case '=': zoom(1.2); break
         case '-': zoom(1 / 1.2); break
         case 'Home':
-          view.current = { rotation: (measureHome ?? home).clone(), zoom: 1 }
+          view.current = { rotation: (networkHome ?? measureHome ?? home).clone(), zoom: 1 }
           motion.current.flight = null
           invalidate()
           break
@@ -295,9 +358,9 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
       region.removeEventListener('wheel', wheel)
       region.removeEventListener('keydown', key)
     }
-  }, [home, measureHome, input, invalidate])
+  }, [home, measureHome, networkHome, input, invalidate])
 
-  useEffect(() => invalidate(), [overlay, catalog, props.discoveryEnabled, invalidate])
+  useEffect(() => invalidate(), [overlay, graph, catalog, props.discoveryEnabled, invalidate])
 
   useFrame(({ camera, size }) => {
     if (size.width === 0 || size.height === 0) return
@@ -321,15 +384,20 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
     orthographic.bottom = -size.height / divisor
     orthographic.updateProjectionMatrix()
     const time = (now - motion.current.comparisonStart) / 850
-    const progress = !props.comparison || reduced.current ? 1 : 1 - (1 - MathUtils.clamp(time, 0, 1)) ** 2
-    paintOverlay(elements.current, overlay, current.rotation, current.zoom, size.width, size.height, progress)
+    const progress = networkMode || !props.comparison || reduced.current ? 1 : 1 - (1 - MathUtils.clamp(time, 0, 1)) ** 2
+    if (graph) {
+      const elapsed = reduced.current ? Infinity : now - networkStart.current
+      if (paintNetwork(networkLayer.current, graph, current.rotation, current.zoom, size.width, size.height, elapsed)) invalidate()
+    } else {
+      paintOverlay(elements.current, overlay, current.rotation, current.zoom, size.width, size.height, progress)
+    }
     if (overview) {
       paintOverview(discovery.current?.querySelector('path') ?? null, catalog, current.rotation, current.zoom, size.width, size.height)
     }
-    const nearby = props.discoveryEnabled
+    const nearby = props.discoveryEnabled && (!networkMode || discovering)
       ? findNearby(catalog, overlay, cursor.current, current.rotation, current.zoom, size.width, size.height)
       : []
-    const cue = predicting
+    const cue = discovering ? 'Click to select origin' : predicting
       ? props.prediction!.length ? 'Click to select destination' : 'Click to select origin'
       : measuring ? 'Click to select' : 'Click to inspect'
     paintDiscovery(discovery.current, nearby, size.width, size.height, cue)
@@ -344,15 +412,15 @@ function GlobeScene({ props, overlay, elements, input, discovery, onFail }: {
   )
 }
 
-function StaticGlobe({ origin, destination, measurement, prediction, onInspect }: GlobeProps) {
-  const message = prediction
+function StaticGlobe({ origin, destination, measurement, prediction, network, onInspect }: GlobeProps) {
+  const message = network ? 'The interactive globe is unavailable. Use the network controls to explore routes.' : prediction
     ? 'The interactive globe is unavailable. Use airport search to select the prediction route.'
     : measurement ? 'Use airport search below to measure a distance.' : 'The interactive globe is unavailable. Selected airports'
   return (
     <div className="atlas-static">
       <img src={`${import.meta.env.BASE_URL}earth/day.webp`} alt="" />
       <p>{message}</p>
-      {!measurement && !prediction && [origin, destination].map((airport) => (
+      {!network && !measurement && !prediction && [origin, destination].map((airport) => (
         <button type="button" key={airport.id} onClick={() => onInspect(airport)}>
           {airport.code} · {airport.city} · {airport.lat.toFixed(2)}°, {airport.lon.toFixed(2)}°
         </button>
@@ -370,8 +438,11 @@ class GlobeBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 export default function Globe(props: GlobeProps) {
   const input = useRef<HTMLDivElement>(null)
   const discovery = useRef<HTMLDivElement>(null)
+  const networkLayer = useRef<HTMLDivElement>(null)
+  const graph = useMemo(() => buildNetwork(props.network), [props.network])
   const elements = useRef(new Map<string, HTMLElement | SVGElement>())
-  const overlay = useMemo(() => buildOverlay(props), [props.origin, props.destination, props.partners, props.comparison, props.showShared, props.measurement, props.prediction])
+  const networkOpen = !!props.network
+  const overlay = useMemo(() => networkOpen ? EMPTY_OVERLAY : buildOverlay(props), [networkOpen, props.origin, props.destination, props.partners, props.comparison, props.showShared, props.measurement, props.prediction])
   const [failed, setFailed] = useState(false)
   const onFail = useMemo(() => () => setFailed(true), [])
   const fallback = <StaticGlobe {...props} />
@@ -379,14 +450,20 @@ export default function Globe(props: GlobeProps) {
   const predictionPrompt = predictionOrigin
     ? `Prediction origin ${predictionOrigin.code} selected. Select a destination on the globe or use airport search.`
     : 'Select a prediction origin on the globe or use airport search.'
+  const networkPrompt = props.network?.mode === 'discover'
+    ? props.network.origin
+      ? `Discovering routes from ${props.network.origin.code}. Select another airport to change the origin.`
+      : 'Select a discovery origin on the globe or use airport search.'
+    : props.network ? 'Explore the local route network.' : ''
+  const prompt = networkPrompt || (props.prediction ? predictionPrompt : '')
   return (
     <div
       className="atlas-globe"
-      data-predicting={props.prediction !== null || undefined}
+      data-predicting={(props.network?.mode === 'discover' || (!props.network && props.prediction !== null)) || undefined}
       ref={input}
       tabIndex={0}
       role="region"
-      aria-label={`Interactive Earth. ${props.prediction ? `${predictionPrompt} ` : ''}Use arrow keys to rotate, plus and minus to zoom, and Home to recenter.`}
+      aria-label={`Interactive Earth. ${prompt ? `${prompt} ` : ''}Use arrow keys to rotate, plus and minus to zoom, and Home to recenter.`}
     >
       <svg className="atlas-stars" aria-hidden="true">
         {stars.map((star, index) => (
@@ -405,10 +482,14 @@ export default function Globe(props: GlobeProps) {
               gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
               fallback={fallback}
             >
-              <GlobeScene props={props} overlay={overlay} elements={elements} input={input} discovery={discovery} onFail={onFail} />
+              <GlobeScene props={props} overlay={overlay} elements={elements} input={input} discovery={discovery} networkLayer={networkLayer} graph={graph} onFail={onFail} />
             </Canvas>
-            <Discovery layer={discovery} overview={!!props.prediction || (!!props.measurement && props.measurement.length < 2)} />
-            <RouteOverlay overlay={overlay} elements={elements} props={props} />
+            <Discovery layer={discovery} overview={props.network
+              ? props.network.mode === 'discover' && !props.network.origin
+              : !!props.prediction || (!!props.measurement && props.measurement.length < 2)} />
+            {graph
+              ? <NetworkOverlay graph={graph} layer={networkLayer} />
+              : <RouteOverlay overlay={overlay} elements={elements} props={props} />}
           </>
         )}
       </GlobeBoundary>

@@ -71,7 +71,8 @@ def export():
     airport_details(world["airports"])
     catalog = dict(run_id=metrics["run_id"], airports=world["airports"],
                    disagreement_pairs=sorted(disagreements),
-                   pairs=sorted([a,b] for a,b,_ in world["test"]), reference=world["reference"])
+                   pairs=sorted([a,b] for a,b,_ in world["test"]), reference=world["reference"],
+                   train_pairs=sorted([a,b] for a,b,_ in world["train"]))
     answers = dict(run_id=metrics["run_id"], records=records, historical_records=historical_records)
     for name, payload in [("catalog", catalog), ("answers", answers)]:
         (root/f"{name}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",",":")))
